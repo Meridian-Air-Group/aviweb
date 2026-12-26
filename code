@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroBuilder — Frequency Manager</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#eaf1ff;background:#081321}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:radial-gradient(circle at 15% 0%,#16375a 0,transparent 34%),#081321}
+main{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{font-weight:800;font-size:20px;letter-spacing:.3px}.brand span{color:#65c6ff}
+.pill{font-size:12px;color:#a9dfff;border:1px solid #285579;border-radius:99px;padding:6px 10px}
+h1{font-size:clamp(26px,4vw,36px);margin:0 0 8px}.sub{color:#9db0c8;margin:0 0 24px}
+.card{background:#101f32;border:1px solid #263b55;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 14px 35px #0002}
+.route{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.airport{font-size:26px;font-weight:800}.arrow{color:#69c8ff;font-size:22px}.muted{color:#91a5bf;font-size:13px}
+.tabs{display:flex;gap:8px;margin:16px 0}.tab,button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+.tab{background:#1a2d44;color:#b9c9dc}.tab.active{background:#d9efff;color:#09213a}
+label{display:block;font-size:13px;color:#b7c7da;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#091728;color:#edf5ff;border:1px solid #304761;border-radius:10px;padding:11px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.full{grid-column:1/-1}
+button.primary{background:#68c8ff;color:#062039}button.secondary{background:#203650;color:#d8eaff}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hint{background:#122c43;border:1px solid #245879;border-radius:12px;padding:13px;margin-bottom:12px}
+.hint strong{display:block;margin-bottom:4px}.hint p{margin:0;color:#abc2d9;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #263b55}th{color:#9db5ce;font-weight:600}
+.status{font-size:11px;border-radius:20px;padding:4px 8px;background:#173e35;color:#8ff0c2}.bad{background:#492b2d;color:#ffb4b4}
+.hidden{display:none}.empty{color:#91a5bf;text-align:center;padding:22px}.small{font-size:12px;color:#91a5bf}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:15px}th,td{padding:9px 5px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">✈ Aero<span>Builder</span></div><div class="pill">INTERACTIVE PROTOTYPE</div></div>
+  <h1>Route frequency manager</h1>
+  <p class="sub">Manage scheduled flights and import a whole list at once.</p>
+
+  <section class="card">
+    <div class="muted">CURRENT ROUTE</div>
+    <div class="route"><span class="airport">LAX</span><span class="arrow">⇄</span><span class="airport">SEA</span><span class="pill" id="countPill">0 frequencies</span></div>
+    <p class="muted">Los Angeles International Airport → Seattle–Tacoma International Airport</p>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab active" id="manualTab" onclick="showTab('manual')">＋ Add frequency</button>
+      <button class="tab" id="bulkTab" onclick="showTab('bulk')">▤ Bulk import</button>
+    </div>
+    <div id="manualPanel">
+      <h2 style="margin:4px 0">Add a frequency</h2>
+      <div class="grid">
+        <div><label>Flight number</label><input id="flight" placeholder="MX100"></div>
+        <div><label>Aircraft</label><input id="aircraft" placeholder="Boeing 737-900ER"></div>
+        <div><label>Departure (local)</label><input id="dep" type="time" value="08:00"></div>
+        <div><label>Arrival (local)</label><input id="arr" type="time" value="10:30"></div>
+        <div class="full"><label>Operating days</label><select id="days"><option>Daily</option><option>Monday–Friday</option><option>Weekends</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+      </div>
+      <div class="actions"><button class="primary" onclick="addManual()">Add frequency</button></div>
+    </div>
+
+    <div id="bulkPanel" class="hidden">
+      <h2 style="margin:4px 0">Have a massive list? Add it here!</h2>
+      <div class="hint"><strong>Paste your schedule below</strong><p>Use one flight per line. Separate fields with commas, tabs, or |. Format: flight number | aircraft | departure | arrival | operating days.</p></div>
+      <label>Flight list</label>
+      <textarea id="bulkText" rows="7" spellcheck="false">MX100 | Boeing 737-900ER | 08:00 | 10:30 | Daily
+MX102 | Boeing 777-300ER | 12:00 | 14:30 | Daily
+MX104 | Boeing 737-800 | 16:00 | 18:30 | Daily</textarea>
+      <div class="actions"><button class="primary" onclick="previewBulk()">Preview import</button><button class="secondary" onclick="document.getElementById('bulkText').value=''">Clear</button></div>
+      <div id="previewWrap" class="hidden">
+        <h3>Import preview</h3><p class="small" id="previewSummary"></p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Flight</th><th>Aircraft</th><th>Dep.</th><th>Arr.</th><th>Days</th><th>Check</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+        <div class="actions"><button class="primary" id="confirmBtn" onclick="confirmBulk()">Import valid flights</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0">Scheduled frequencies</h2>
+    <p class="muted">Flights currently saved for this route.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Flight</th><th>Aircraft</th><th>Departure</th><th>Arrival</th><th>Days</th><th></th></tr></thead><tbody id="flightRows"></tbody></table></div>
+    <div class="empty" id="emptyState">No frequencies added yet. Add one manually or import a list.</div>
+  </section>
+  <p class="small">Prototype only: data stays in this browser tab and is not saved to an account or database.</p>
+</main>
+<script>
+let flights=[];
+let pending=[];
+function showTab(which){
+  const manual=which==='manual';
+  document.getElementById('manualPanel').classList.toggle('hidden',!manual);
+  document.getElementById('bulkPanel').classList.toggle('hidden',manual);
+  document.getElementById('manualTab').classList.toggle('active',manual);
+  document.getElementById('bulkTab').classList.toggle('active',!manual);
+}
+function validTime(t){return /^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
+function duplicate(number, list=flights){return list.some(f=>f.number.toLowerCase()===number.toLowerCase())}
+function addManual(){
+  const f={number:document.getElementById('flight').value.trim(),aircraft:document.getElementById('aircraft').value.trim(),dep:document.getElementById('dep').value,arr:document.getElementById('arr').value,days:document.getElementById('days').value};
+  if(!f.number||!f.aircraft||!validTime(f.dep)||!validTime(f.arr)){alert('Please enter a flight number, aircraft, and valid departure and arrival times.');return}
+  if(duplicate(f.number)){alert('That flight number is already in this route.');return}
+  flights.push(f);render();document.getElementById('flight').value='';document.getElementById('aircraft').value='';
+}
+function parseLine(line){
+  const parts=line.split(/\s*[|,\t]\s*/).map(x=>x.trim()).filter((x,i,a)=>!(x===''&&i===a.length-1));
+  if(parts.length<5)return {error:'Expected 5 fields'};
+  const [number,aircraft,dep,arr,days]=parts;
+  if(!number||!aircraft||!validTime(dep)||!validTime(arr)||!days)return {error:'Missing or invalid field'};
+  if(duplicate(number)||pending.slice(0,pending.indexOf(result)).some(x=>x.number.toLowerCase()===number.toLowerCase())){}
+  return {number,aircraft,dep,arr,days};
+}
+function previewBulk(){
+  const lines=document.getElementById('bulkText').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  pending=[];let seen=new Set(flights.map(f=>f.number.toLowerCase()));
+  lines.forEach(line=>{
+    const p=line.split(/\s*[|,\t]\s*/).map(x=>x.trim());
+    let item,reason='';
+    if(p.length!==5)reason='Expected 5 fields';
+    else if(!p[0]||!p[1]||!validTime(p[2])||!validTime(p[3])||!p[4])reason='Missing or invalid field';
+    else if(seen.has(p[0].toLowerCase()))reason='Duplicate flight number';
+    else {item={number:p[0],aircraft:p[1],dep:p[2],arr:p[3],days:p[4]};seen.add(p[0].toLowerCase())}
+    pending.push({item,reason,line});
+  });
+  const valid=pending.filter(x=>x.item).length,invalid=pending.length-valid;
+  document.getElementById('previewSummary').textContent=`${valid} valid flight(s) ready to import · ${invalid} row(s) need attention.`;
+  document.getElementById('previewRows').innerHTML=pending.map(x=>`<tr><td>${esc(x.item?.number||'—')}</td><td>${esc(x.item?.aircraft||'—')}</td><td>${esc(x.item?.dep||'—')}</td><td>${esc(x.item?.arr||'—')}</td><td>${esc(x.item?.days||'—')}</td><td><span class="status ${x.reason?'bad':''}">${x.reason?'Fix: '+esc(x.reason):'Ready'}</span></td></tr>`).join('');
+  document.getElementById('confirmBtn').disabled=valid===0;
+  document.getElementById('previewWrap').classList.remove('hidden');
+}
+function confirmBulk(){
+  const valid=pending.filter(x=>x.item).map(x=>x.item);flights.push(...valid);render();
+  alert(`Imported ${valid.length} flight(s).`);
+  pending=[];document.getElementById('previewWrap').classList.add('hidden');
+}
+function removeFlight(i){flights.splice(i,1);render()}
+function render(){
+  document.getElementById('countPill').textContent=`${flights.length} frequency${flights.length===1?'':'ies'}`;
+  document.getElementById('emptyState').style.display=flights.length?'none':'block';
+  document.getElementById('flightRows').innerHTML=flights.map((f,i)=>`<tr><td><strong>${esc(f.number)}</strong></td><td>${esc(f.aircraft)}</td><td>${esc(f.dep)}</td><td>${esc(f.arr)}</td><td>${esc(f.days)}</td><td><button class="secondary" style="padding:6px 9px" onclick="removeFlight(${i})" aria-label="Remove ${esc(f.number)}">Remove</button></td></tr>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body>
+</html>
