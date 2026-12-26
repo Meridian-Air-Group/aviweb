@@ -1,142 +1,2672 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AeroBuilder — Frequency Manager</title>
-<style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#eaf1ff;background:#081321}
-*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:radial-gradient(circle at 15% 0%,#16375a 0,transparent 34%),#081321}
-main{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
-.brand{font-weight:800;font-size:20px;letter-spacing:.3px}.brand span{color:#65c6ff}
-.pill{font-size:12px;color:#a9dfff;border:1px solid #285579;border-radius:99px;padding:6px 10px}
-h1{font-size:clamp(26px,4vw,36px);margin:0 0 8px}.sub{color:#9db0c8;margin:0 0 24px}
-.card{background:#101f32;border:1px solid #263b55;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 14px 35px #0002}
-.route{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.airport{font-size:26px;font-weight:800}.arrow{color:#69c8ff;font-size:22px}.muted{color:#91a5bf;font-size:13px}
-.tabs{display:flex;gap:8px;margin:16px 0}.tab,button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
-.tab{background:#1a2d44;color:#b9c9dc}.tab.active{background:#d9efff;color:#09213a}
-label{display:block;font-size:13px;color:#b7c7da;margin:12px 0 6px}
-input,select,textarea{width:100%;background:#091728;color:#edf5ff;border:1px solid #304761;border-radius:10px;padding:11px;font:inherit}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.full{grid-column:1/-1}
-button.primary{background:#68c8ff;color:#062039}button.secondary{background:#203650;color:#d8eaff}button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hint{background:#122c43;border:1px solid #245879;border-radius:12px;padding:13px;margin-bottom:12px}
-.hint strong{display:block;margin-bottom:4px}.hint p{margin:0;color:#abc2d9;font-size:13px}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #263b55}th{color:#9db5ce;font-weight:600}
-.status{font-size:11px;border-radius:20px;padding:4px 8px;background:#173e35;color:#8ff0c2}.bad{background:#492b2d;color:#ffb4b4}
-.hidden{display:none}.empty{color:#91a5bf;text-align:center;padding:22px}.small{font-size:12px;color:#91a5bf}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:15px}th,td{padding:9px 5px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aviweb Studio — Build your airline's digital identity</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+    .preview-frame-transition { transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spin-slow { animation: spinSlow 1.1s linear infinite; }
+  </style>
+</head>
+<body class="bg-[#f4f5f7] text-zinc-900 h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP COMMAND BAR (Base44-style SaaS Header) -->
+  <header class="h-14 bg-white border-b border-zinc-200 px-4 flex items-center justify-between gap-3 shrink-0 z-30">
+    <!-- Left: Brand & Status -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-[15px] tracking-tight text-zinc-900">Aviweb</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">Studio</span>
+        </div>
+      </div>
+
+      <div class="hidden sm:block h-4 w-px bg-zinc-200 mx-1"></div>
+
+      <div class="hidden sm:flex items-center gap-1.5 text-xs text-zinc-500 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="statusText">Saved locally</span>
+      </div>
+    </div>
+
+    <!-- Center: Desktop / Mobile Preview Toggle -->
+    <div class="hidden md:flex items-center bg-zinc-100 p-0.5 rounded-lg border border-zinc-200/80">
+      <button id="btnViewDesktop" onclick="setPreviewDevice('desktop')" class="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-white text-zinc-900 shadow-sm transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Desktop
+      </button>
+      <button id="btnViewMobile" onclick="setPreviewDevice('mobile')" class="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium text-zinc-500 hover:text-zinc-900 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        Mobile
+      </button>
+    </div>
+
+    <!-- Right: Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Mobile Editor/Preview Switch -->
+      <div class="flex lg:hidden bg-zinc-100 p-0.5 rounded-lg border border-zinc-200">
+        <button id="mobTabEdit" onclick="setMobilePane('edit')" class="px-2.5 py-1 rounded text-xs font-semibold bg-white text-zinc-900 shadow-sm">Edit</button>
+        <button id="mobTabPrev" onclick="setMobilePane('preview')" class="px-2.5 py-1 rounded text-xs font-semibold text-zinc-500">Preview</button>
+      </div>
+
+      <button onclick="toggleAiDrawer()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+        <span class="hidden sm:inline">Aviweb AI</span>
+      </button>
+
+      <button onclick="openHostingModal()" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Publish Guide
+      </button>
+
+      <button onclick="resetDemoData()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent hover:border-zinc-200 transition cursor-pointer" title="Reset to Meridian Express demo data">
+        Reset
+      </button>
+
+      <button onclick="exportWebsite()" class="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 active:bg-zinc-950 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Export HTML
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden min-h-0 relative">
+
+    <!-- LEFT EDITOR SHELL (Sidebar + Active Panel) -->
+    <aside id="editorPane" class="w-full lg:w-[475px] xl:w-[505px] shrink-0 bg-white border-r border-zinc-200 flex overflow-hidden">
+
+      <!-- Icon + Label Navigation Rail -->
+      <nav class="w-[74px] sm:w-[82px] bg-zinc-50/80 border-r border-zinc-200 py-2.5 px-1.5 flex flex-col gap-1 shrink-0 overflow-y-auto">
+        <button onclick="switchTab('design')" data-tab="design" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold bg-white text-zinc-900 shadow-sm border border-zinc-200/80 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 11a1 1 0 011-1h4a1 1 0 011 1v8a1 1 0 01-1 1h-4a1 1 0 01-1-1v-8z"/></svg>
+          Design
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          Profile
+        </button>
+        <button onclick="switchTab('tails')" data-tab="tails" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18M7 20L14 4h5l-5 16H7z"/></svg>
+          Tails
+        </button>
+        <button onclick="switchTab('fleet')" data-tab="fleet" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+          Fleet
+        </button>
+        <button onclick="switchTab('cabins')" data-tab="cabins" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+          Cabins
+        </button>
+        <button onclick="switchTab('destinations')" data-tab="destinations" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Airports
+        </button>
+        <button onclick="switchTab('flights')" data-tab="flights" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Flights
+        </button>
+        <button onclick="switchTab('loader')" data-tab="loader" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M5.636 5.636l2.121 2.121m8.486 8.486l2.121 2.121M3 12h3m12 0h3M5.636 18.364l2.121-2.121m8.486-8.486l2.121-2.121"/></svg>
+          Loader
+        </button>
+        <button onclick="switchTab('modules')" data-tab="modules" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+          Pages+
+        </button>
+      </nav>
+
+      <!-- Scrollable Tab Content Area -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-6">
+
+        <!-- 1. DESIGN & TEMPLATES (OPEN BY DEFAULT) -->
+        <div id="tab-design" class="tab-panel space-y-6">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Design & Templates</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Choose a layout template and match exact colors from your airline logo.</p>
+          </div>
+
+          <!-- Visual Template Selector -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-zinc-800 uppercase tracking-wider">105+ Website Templates</label>
+              <span id="activeTemplateLabel" class="text-[11px] font-medium text-zinc-500 truncate max-w-[190px]">Pacific Horizon 01</span>
+            </div>
+
+            <!-- Free Design From Reference Image Card (Templates Panel) -->
+            <div class="p-3.5 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/70 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-zinc-900">Design From Reference Picture</span>
+                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Free</span>
+                  </div>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">Upload a design screenshot or layout photo to generate a custom airline theme.</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <div id="refImageThumbBox" class="w-14 h-11 rounded-lg border border-zinc-200 bg-white overflow-hidden flex items-center justify-center shrink-0">
+                  <img id="refImageThumb" src="" alt="Reference design" class="hidden w-full h-full object-cover" />
+                  <span id="refImagePlaceholder" class="text-[10px] font-semibold text-zinc-400">IMG</span>
+                </div>
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-semibold cursor-pointer transition">
+                      Upload Picture
+                      <input id="refImageInputPanel" type="file" accept="image/*" onchange="handleReferenceImageUpload(event, 'panel')" class="hidden" />
+                    </label>
+                    <button type="button" onclick="generateDesignFromReference()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition cursor-pointer">
+                      Create Free Design
+                    </button>
+                  </div>
+                  <input id="refDesignPromptPanel" type="text" placeholder="Optional note: e.g. dark luxury cabin, bold regional..." class="w-full px-2 py-1 rounded-md border border-zinc-200 bg-white text-[11px] outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+              <div id="refDesignResultBanner" class="hidden text-[11px] font-medium text-indigo-900 bg-indigo-100/70 border border-indigo-200/80 rounded-lg px-2.5 py-1.5"></div>
+            </div>
+
+            <!-- Search & Category Filter for 105+ Templates -->
+            <div class="space-y-2 pt-1">
+              <div class="relative">
+                <input id="templateSearchInput" type="text" oninput="renderTemplateLibrary()" placeholder="Search 105+ airline templates (e.g., cargo, resort, luxury, retro)..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              </div>
+              <div id="templateCategoryBar" class="flex flex-wrap gap-1"></div>
+              <div id="templateLibraryCount" class="text-[10px] font-semibold text-zinc-500">Showing 105 templates</div>
+            </div>
+
+            <!-- Scrollable 105+ Template Grid -->
+            <div id="templateLibraryGrid" class="space-y-2 max-h-[360px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <hr class="border-zinc-200" />
+
+          <!-- Primary & Secondary Logo Colors + Custom Swatches -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-zinc-800 uppercase tracking-wider">Logo & Brand Colors</label>
+              <span id="activeColorHex" class="text-[11px] font-mono text-zinc-500 uppercase">#2563EB</span>
+            </div>
+
+            <!-- Primary & Secondary Exact Hex Inputs -->
+            <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl border border-zinc-200 bg-zinc-50/70">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Primary Logo Color</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="customColorPicker" type="color" oninput="setAccentColor(this.value)" class="w-8 h-8 rounded-md border border-zinc-300 cursor-pointer bg-white p-0.5 shrink-0" />
+                  <input id="primaryHexInput" type="text" maxlength="7" onchange="applyHexInput(this.value, 'primary')" placeholder="#2563EB" class="w-full px-2 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-mono uppercase outline-none focus:border-zinc-900" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Secondary Accent</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="secondaryColorPicker" type="color" oninput="setSecondaryColor(this.value)" class="w-8 h-8 rounded-md border border-zinc-300 cursor-pointer bg-white p-0.5 shrink-0" />
+                  <input id="secondaryHexInput" type="text" maxlength="7" onchange="applyHexInput(this.value, 'secondary')" placeholder="#0F172A" class="w-full px-2 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-mono uppercase outline-none focus:border-zinc-900" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Exact Color From User's Logo -->
+            <div class="flex items-center gap-2">
+              <input id="logoColorSwatchInput" type="color" value="#0EA5E9" class="w-9 h-9 rounded-lg border border-zinc-300 cursor-pointer bg-white p-0.5 shrink-0" />
+              <input id="logoColorHexEntry" type="text" maxlength="7" placeholder="Paste logo hex e.g. #1D4ED8" class="flex-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-mono uppercase outline-none focus:border-zinc-900" />
+              <button type="button" onclick="addCustomLogoColor()" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0 transition cursor-pointer">
+                + Add Logo Color
+              </button>
+            </div>
+
+            <!-- Saved Custom Logo Swatches -->
+            <div id="customLogoSwatchesWrap" class="space-y-1.5 hidden">
+              <div class="text-[11px] font-semibold text-zinc-600">Your Saved Logo Colors (click to apply primary)</div>
+              <div id="customLogoSwatches" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Preset Aviation Swatches -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="setAccentColor('#2563EB')" data-color="#2563EB" class="color-swatch flex items-center gap-2.5 p-2 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-left transition cursor-pointer">
+                <span class="w-5 h-5 rounded-md shrink-0" style="background:#2563EB"></span>
+                <span class="text-xs font-medium text-zinc-800 truncate">Aviation Blue</span>
+              </button>
+              <button type="button" onclick="setAccentColor('#4F46E5')" data-color="#4F46E5" class="color-swatch flex items-center gap-2.5 p-2 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-left transition cursor-pointer">
+                <span class="w-5 h-5 rounded-md shrink-0" style="background:#4F46E5"></span>
+                <span class="text-xs font-medium text-zinc-800 truncate">Deep Indigo</span>
+              </button>
+              <button type="button" onclick="setAccentColor('#059669')" data-color="#059669" class="color-swatch flex items-center gap-2.5 p-2 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-left transition cursor-pointer">
+                <span class="w-5 h-5 rounded-md shrink-0" style="background:#059669"></span>
+                <span class="text-xs font-medium text-zinc-800 truncate">Emerald Horizon</span>
+              </button>
+              <button type="button" onclick="setAccentColor('#DC2626')" data-color="#DC2626" class="color-swatch flex items-center gap-2.5 p-2 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-left transition cursor-pointer">
+                <span class="w-5 h-5 rounded-md shrink-0" style="background:#DC2626"></span>
+                <span class="text-xs font-medium text-zinc-800 truncate">Crimson Wing</span>
+              </button>
+              <button type="button" onclick="setAccentColor('#D97706')" data-color="#D97706" class="color-swatch flex items-center gap-2.5 p-2 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-left transition cursor-pointer">
+                <span class="w-5 h-5 rounded-md shrink-0" style="background:#D97706"></span>
+                <span class="text-xs font-medium text-zinc-800 truncate">Amber Sun</span>
+              </button>
+              <button type="button" onclick="setAccentColor('#0F172A')" data-color="#0F172A" class="color-swatch flex items-center gap-2.5 p-2 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-left transition cursor-pointer">
+                <span class="w-5 h-5 rounded-md shrink-0" style="background:#0F172A"></span>
+                <span class="text-xs font-medium text-zinc-800 truncate">Midnight Slate</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. AIRLINE PROFILE & LOGO UPLOAD -->
+        <div id="tab-profile" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Airline Profile</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Upload your custom logo, choose logo-only header mode, and edit airline info.</p>
+          </div>
+
+          <!-- Custom Logo Uploader + Logo-Only Toggle -->
+          <div class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3.5">
+            <label class="block text-xs font-semibold text-zinc-800">Custom Airline Logo</label>
+            <div class="flex items-center gap-4">
+              <div id="logoPreviewBox" class="w-16 h-16 rounded-xl border border-zinc-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                <span id="logoFallbackMonogram" class="font-extrabold text-lg text-zinc-800">MX</span>
+                <img id="logoPreviewImg" src="" alt="Airline logo" class="hidden w-full h-full object-contain p-1.5" />
+              </div>
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Upload Logo
+                    <input id="logoFileInput" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+                  </label>
+                  <button id="btnRemoveLogo" type="button" onclick="removeLogo()" class="hidden px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-zinc-600 text-xs font-medium transition cursor-pointer">
+                    Remove
+                  </button>
+                </div>
+                <p class="text-[11px] text-zinc-500">PNG, SVG, JPG or WebP. Saved locally in your browser.</p>
+              </div>
+            </div>
+
+            <!-- Logo-Only Header Toggle -->
+            <label class="flex items-center justify-between gap-3 pt-2 border-t border-zinc-200/80 cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-zinc-800">Logo only in navbar (hide text next to logo)</div>
+                <div class="text-[11px] text-zinc-500">When active with an uploaded logo, shows just your logo mark without duplicate title text beside it.</div>
+              </div>
+              <input id="toggleLogoOnly" type="checkbox" onchange="updateProfile()" class="w-4 h-4 accent-zinc-900 rounded cursor-pointer shrink-0" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Airline Name</label>
+              <input id="inputName" type="text" oninput="updateProfile()" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-700 mb-1.5">IATA Code</label>
+              <input id="inputIata" type="text" maxlength="3" oninput="updateProfile()" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm uppercase font-semibold tracking-wider focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Tagline / Slogan</label>
+            <input id="inputTagline" type="text" oninput="updateProfile()" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">About Your Airline</label>
+            <textarea id="inputAbout" rows="3" oninput="updateProfile()" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- 3. AIRLINE & PARTNER TAIL FINS (ALASKA-STYLE) -->
+        <div id="tab-tails" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Airline & Partner Tail Fins</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Design your airline's vertical tail fin and showcase partner airline tails.</p>
+          </div>
+
+          <!-- Own Airline Tail Fin -->
+          <div class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-zinc-800 uppercase tracking-wider">Your Airline Tail Fin</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">Livery Tail</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div id="ownTailPreview" class="shrink-0"></div>
+              <div class="flex-1 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-semibold cursor-pointer transition">
+                    Upload Tail Image
+                    <input type="file" accept="image/*" onchange="handleOwnTailImageUpload(event)" class="hidden" />
+                  </label>
+                  <button id="btnRemoveOwnTailImg" type="button" onclick="removeOwnTailImage()" class="hidden px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-rose-50 hover:text-rose-600 text-[11px] font-medium text-zinc-600 cursor-pointer">
+                    Clear Image
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Tail Base Color</label>
+                    <input id="ownTailColor" type="color" oninput="updateTailSettings()" class="w-full h-8 rounded-lg border border-zinc-300 bg-white p-0.5 cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Tail Stripe Color</label>
+                    <input id="ownTailStripe" type="color" oninput="updateTailSettings()" class="w-full h-8 rounded-lg border border-zinc-300 bg-white p-0.5 cursor-pointer" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Tail Emblem Text / Code</label>
+                  <input id="ownTailLabel" type="text" maxlength="4" oninput="updateTailSettings()" placeholder="MX" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold uppercase outline-none focus:border-zinc-900" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Partner Airline Tail Fin -->
+          <form onsubmit="addPartnerTail(event)" class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3">
+            <div class="text-xs font-bold text-zinc-800 uppercase tracking-wider">Add Partner Airline Tail</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Partner Airline Name</label>
+                <input id="partnerName" type="text" required placeholder="Cascade Air" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Code / Emblem</label>
+                <input id="partnerCode" type="text" maxlength="4" required placeholder="CA" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs uppercase font-bold outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Tail Color</label>
+                <input id="partnerTailColor" type="color" value="#0F766E" class="w-full h-8 rounded-lg border border-zinc-300 bg-white p-0.5 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Stripe Color</label>
+                <input id="partnerTailStripe" type="color" value="#FBBF24" class="w-full h-8 rounded-lg border border-zinc-300 bg-white p-0.5 cursor-pointer" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-100 text-[11px] font-semibold text-zinc-700 cursor-pointer">
+                Upload Partner Tail Image
+                <input id="partnerTailImageInput" type="file" accept="image/*" onchange="handlePartnerTailImageUpload(event)" class="hidden" />
+              </label>
+              <span id="partnerTailImageBadge" class="text-[10px] font-medium text-zinc-500 truncate max-w-[140px]">Using vector tail</span>
+            </div>
+            <button type="submit" class="w-full py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer">
+              + Add Partner Tail Fin
+            </button>
+          </form>
+
+          <div id="partnerTailsList" class="space-y-2"></div>
+        </div>
+
+        <!-- 4. FLEET -->
+        <div id="tab-fleet" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Fleet Management</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Add the aircraft operating in your virtual airline's fleet, with optional photos.</p>
+          </div>
+
+          <form onsubmit="addFleet(event)" class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Aircraft Type / Model</label>
+              <input id="fleetModel" type="text" required placeholder="e.g., Airbus A320neo" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm outline-none focus:border-zinc-900" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Reg / Count</label>
+                <input id="fleetMeta" type="text" required placeholder="e.g., 6 aircraft" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Capacity / Notes</label>
+                <input id="fleetNotes" type="text" placeholder="e.g., 180 seats" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-100 text-[11px] font-semibold text-zinc-700 cursor-pointer">
+                Upload Aircraft Photo
+                <input id="fleetPhotoInput" type="file" accept="image/*" onchange="handleFleetPhotoUpload(event)" class="hidden" />
+              </label>
+              <span id="fleetPhotoName" class="text-[10px] font-medium text-zinc-500 truncate max-w-[150px]">Optional photo</span>
+            </div>
+            <button type="submit" class="w-full py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer">
+              + Add Aircraft
+            </button>
+          </form>
+
+          <div id="fleetList" class="space-y-2"></div>
+        </div>
+
+        <!-- 5. CABIN MAPS BUILDER -->
+        <div id="tab-cabins" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Cabin Maps Builder</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Configure seat layouts, rows, exit rows, and view an interactive cabin seat map.</p>
+          </div>
+
+          <form onsubmit="addCabinMap(event)" class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Aircraft / Cabin Name</label>
+                <input id="cabinAircraft" type="text" required placeholder="Embraer E175" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Seat Pitch / Config</label>
+                <select id="cabinConfig" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900">
+                  <option value="1-2">1-2 (Regional / First)</option>
+                  <option value="2-2" selected>2-2 (Regional Jet / Turboprop)</option>
+                  <option value="3-3">3-3 (Narrowbody Mainline)</option>
+                  <option value="2-4-2">2-4-2 (Widebody)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">First/Bus Rows</label>
+                <input id="cabinFirstRows" type="number" min="0" max="12" value="2" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Economy Rows</label>
+                <input id="cabinEconRows" type="number" min="2" max="24" value="8" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-zinc-600 mb-1">Exit Row #</label>
+                <input id="cabinExitRow" type="number" min="0" max="36" value="6" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Cabin Amenities / Notes</label>
+              <input id="cabinNotes" type="text" placeholder="e.g., Power outlets, Wi-Fi, Forward galley" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+            </div>
+
+            <button type="submit" class="w-full py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer">
+              + Save Cabin Map
+            </button>
+          </form>
+
+          <div id="cabinMapsList" class="space-y-3"></div>
+        </div>
+
+        <!-- 6. DESTINATIONS -->
+        <div id="tab-destinations" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Destinations & Airports</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Manage the cities and airports your airline serves.</p>
+          </div>
+
+          <form onsubmit="addDestination(event)" class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3">
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">IATA Code</label>
+                <input id="destCode" type="text" maxlength="3" required placeholder="SEA" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm uppercase font-semibold outline-none focus:border-zinc-900" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">City</label>
+                <input id="destCity" type="text" required placeholder="Seattle" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Country / Region</label>
+              <input id="destCountry" type="text" required placeholder="United States" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm outline-none focus:border-zinc-900" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer">
+              + Add Destination
+            </button>
+          </form>
+
+          <div id="destinationsList" class="space-y-2"></div>
+        </div>
+
+        <!-- 7. FLIGHTS & CODESHARES -->
+        <div id="tab-flights" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Flights & Codeshares</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Schedule regular routes and partner codeshare flights with multi-day frequency.</p>
+          </div>
+
+          <div class="bg-zinc-100 p-1 rounded-lg grid grid-cols-2 gap-1 border border-zinc-200/80">
+            <button type="button" id="btnFlightRegular" onclick="setFlightType('regular')" class="py-1.5 rounded-md text-xs font-semibold bg-white text-zinc-900 shadow-sm transition cursor-pointer">Regular Flight</button>
+            <button type="button" id="btnFlightCodeshare" onclick="setFlightType('codeshare')" class="py-1.5 rounded-md text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition cursor-pointer">Codeshare Flight</button>
+          </div>
+
+          <form onsubmit="addFlight(event)" class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1" id="lblFlightNumber">Flight Number</label>
+                <input id="flightNumber" type="text" required placeholder="MX204" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm uppercase font-semibold outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Aircraft Type</label>
+                <input id="flightAircraft" type="text" required placeholder="Dash 8 Q400" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+
+            <div id="codeshareFields" class="hidden grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-indigo-700 mb-1">Operating Airline</label>
+                <input id="flightOpAirline" type="text" placeholder="Cascade Partner" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-white text-sm outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-indigo-700 mb-1">Operating Flight #</label>
+                <input id="flightOpNumber" type="text" placeholder="CP402" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-white text-sm uppercase font-semibold outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Origin (IATA)</label>
+                <input id="flightOrigin" type="text" maxlength="3" required placeholder="SEA" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm uppercase font-semibold outline-none focus:border-zinc-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Destination (IATA)</label>
+                <input id="flightDest" type="text" maxlength="3" required placeholder="WEN" class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-sm uppercase font-semibold outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[11px] font-semibold text-zinc-600">Operating Days</label>
+                <button type="button" onclick="selectDaily()" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">Select Daily</button>
+              </div>
+              <div id="dayToggles" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-100 text-[11px] font-semibold text-zinc-700 cursor-pointer">
+                Plane Photo for Booking Info (Optional)
+                <input id="flightPlanePhotoInput" type="file" accept="image/*" onchange="handleFlightPlanePhotoUpload(event)" class="hidden" />
+              </label>
+              <span id="flightPlanePhotoName" class="text-[10px] font-medium text-zinc-500 truncate max-w-[120px]">Optional</span>
+            </div>
+
+            <button type="submit" class="w-full py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer">
+              + Add Flight to Schedule
+            </button>
+          </form>
+
+          <div id="flightsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 8. CUSTOM LOADING SCREEN BUILDER -->
+        <div id="tab-loader" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Custom Loading Screen</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Upload a splash logo/graphic, pick how it animates, and choose what happens when ready.</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-3.5">
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-zinc-900">Enable Loading Screen</div>
+                <div class="text-[11px] text-zinc-500">Plays on load in your exported site and can be tested live.</div>
+              </div>
+              <input id="loaderEnabled" type="checkbox" onchange="updateLoaderSettings()" class="w-4 h-4 accent-zinc-900 rounded cursor-pointer" />
+            </label>
+
+            <div class="flex items-center gap-3 pt-2 border-t border-zinc-200/80">
+              <div class="w-14 h-14 rounded-xl border border-zinc-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                <img id="loaderLogoPreview" src="" alt="Loader logo" class="hidden w-full h-full object-contain p-1" />
+                <span id="loaderLogoPlaceholder" class="text-[10px] font-bold text-zinc-400">LOGO</span>
+              </div>
+              <div class="space-y-1.5">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-zinc-300 hover:bg-zinc-100 text-xs font-semibold text-zinc-800 cursor-pointer">
+                  Upload Splash Image
+                  <input type="file" accept="image/*" onchange="handleLoaderLogoUpload(event)" class="hidden" />
+                </label>
+                <div class="text-[10px] text-zinc-500">Uses your airline logo if left blank.</div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Loading Message / Tagline</label>
+              <input id="loaderText" type="text" oninput="updateLoaderSettings()" placeholder="Preparing flight deck & routes..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-700 mb-1">Animation Style</label>
+                <select id="loaderStyle" onchange="updateLoaderSettings()" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900">
+                  <option value="progress">Progress Bar + Fade</option>
+                  <option value="spinner">Aviation Spinner + Fade</option>
+                  <option value="slide">Smooth Curtain Slide</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-700 mb-1">After Loading Finishes</label>
+                <select id="loaderAfterAction" onchange="updateLoaderSettings()" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900">
+                  <option value="homepage">Fade smoothly into homepage</option>
+                  <option value="welcome">Show welcome banner & flight search</option>
+                  <option value="schedule">Jump straight to flight schedule</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" onclick="triggerPreviewLoader()" class="w-full py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Test Loading Screen in Preview
+            </button>
+          </div>
+        </div>
+
+        <!-- 9. EXTRA OPTIONAL PAGES & MODULES -->
+        <div id="tab-modules" class="tab-panel hidden space-y-5">
+          <div>
+            <h2 class="text-[15px] font-bold text-zinc-900 tracking-tight">Extra Pages & Options</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Toggle partnership pages, loyalty miles, timetables, news, alliances, or add custom options.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <!-- Partnership Page -->
+            <div class="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-2">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-xs font-bold text-zinc-900">Partnership Page & Partner Tails</span>
+                <input id="modPartners" type="checkbox" onchange="updateModules()" class="w-4 h-4 accent-zinc-900 cursor-pointer" />
+              </label>
+              <input id="modPartnersNote" type="text" oninput="updateModules()" placeholder="Partner perks, interline & codeshare info..." class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs outline-none focus:border-zinc-900" />
+            </div>
+
+            <!-- Loyalty / Miles Program -->
+            <div class="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-2">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-xs font-bold text-zinc-900">Loyalty / Miles Program</span>
+                <input id="modMiles" type="checkbox" onchange="updateModules()" class="w-4 h-4 accent-zinc-900 cursor-pointer" />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="modMilesName" type="text" oninput="updateModules()" placeholder="Program name (e.g. SkyPoints)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs outline-none focus:border-zinc-900" />
+                <input id="modMilesPerks" type="text" oninput="updateModules()" placeholder="Tiers / perks (e.g. Silver, Gold)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs outline-none focus:border-zinc-900" />
+              </div>
+            </div>
+
+            <!-- Flight Timetable -->
+            <div class="p-3.5 rounded-xl border border-zinc-200 bg-white">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="text-xs font-bold text-zinc-900">Weekly Flight Timetable Grid</div>
+                  <div class="text-[11px] text-zinc-500">Shows a dedicated Mon–Sun timetable summary alongside the route list.</div>
+                </div>
+                <input id="modTimetable" type="checkbox" onchange="updateModules()" class="w-4 h-4 accent-zinc-900 cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- Airline News -->
+            <div class="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-2">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-xs font-bold text-zinc-900">Airline News & Announcements</span>
+                <input id="modNews" type="checkbox" onchange="updateModules()" class="w-4 h-4 accent-zinc-900 cursor-pointer" />
+              </label>
+              <input id="modNewsHeadline" type="text" oninput="updateModules()" placeholder="Latest headline e.g. New seasonal routes & livery updates!" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs outline-none focus:border-zinc-900" />
+            </div>
+
+            <!-- Airline Alliance -->
+            <div class="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-2">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-xs font-bold text-zinc-900">Airline Alliance Showcase</span>
+                <input id="modAlliance" type="checkbox" onchange="updateModules()" class="w-4 h-4 accent-zinc-900 cursor-pointer" />
+              </label>
+              <input id="modAllianceName" type="text" oninput="updateModules()" placeholder="Alliance name e.g. Pacific Sky Alliance" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs outline-none focus:border-zinc-900" />
+            </div>
+          </div>
+
+          <!-- Custom Option / Feature Request Box -->
+          <form onsubmit="addCustomModuleOption(event)" class="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-zinc-800">Add Custom Option or Page Idea</label>
+            <p class="text-[11px] text-zinc-500">Tell Aviweb what extra page, badge, or feature option you want included on your site.</p>
+            <div class="flex gap-2">
+              <input id="customOptionInput" type="text" required placeholder="e.g., Pilot Careers & Fleet Hiring Banner" class="flex-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+              <button type="submit" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0 cursor-pointer">+ Add</button>
+            </div>
+            <div id="customOptionsList" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </form>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT: LIVE PREVIEW CANVAS -->
+    <main id="previewPane" class="hidden lg:flex flex-1 flex-col items-center justify-start bg-[#f4f5f7] p-4 sm:p-6 overflow-auto min-w-0 relative">
+      <div id="browserMockup" class="preview-frame-transition w-full max-w-[1040px] h-full min-h-[560px] bg-white rounded-2xl border border-zinc-200/90 shadow-lg flex flex-col overflow-hidden relative">
+        <!-- Browser Chrome -->
+        <div class="h-10 bg-zinc-50 border-b border-zinc-200 px-3.5 flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
+          </div>
+          <div class="flex-1 max-w-sm bg-white border border-zinc-200 rounded-md px-3 py-1 text-[11px] text-zinc-500 flex items-center justify-center gap-1.5 truncate">
+            <svg class="w-3 h-3 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <span id="previewUrl" class="truncate">meridian-express.github.io</span>
+          </div>
+          <button onclick="triggerPreviewLoader()" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 uppercase tracking-wider cursor-pointer" title="Replay loading screen">Replay Loader</button>
+        </div>
+
+        <!-- Preview Iframe -->
+        <iframe id="previewFrame" title="Aviweb Live Preview" class="w-full flex-1 border-0 bg-white"></iframe>
+
+        <!-- Live Studio Loading Screen Overlay Test -->
+        <div id="studioLoaderOverlay" class="hidden absolute inset-0 top-10 z-20 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500" style="background:#0f172a; color:#fff;">
+          <div id="studioLoaderImgWrap" class="w-16 h-16 rounded-2xl bg-white p-2 flex items-center justify-center mb-4 shadow-lg">
+            <img id="studioLoaderImg" src="" alt="Loading logo" class="hidden w-full h-full object-contain" />
+            <span id="studioLoaderMonogram" class="font-extrabold text-xl text-zinc-900">MX</span>
+          </div>
+          <div id="studioLoaderSpinner" class="hidden w-8 h-8 border-3 border-white/25 border-t-white rounded-full spin-slow mb-3"></div>
+          <p id="studioLoaderMessage" class="text-sm font-semibold tracking-tight mb-3">Preparing flight deck...</p>
+          <div id="studioLoaderBarWrap" class="w-52 h-1.5 bg-white/15 rounded-full overflow-hidden">
+            <div id="studioLoaderBar" class="h-full w-1/3 rounded-full transition-all duration-300" style="background:#2563EB;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BUILT-IN AVIWEB AI ASSISTANT DRAWER -->
+    <aside id="aiDrawer" class="hidden fixed sm:static inset-y-0 right-0 w-full sm:w-[360px] bg-white border-l border-zinc-200 shadow-2xl sm:shadow-none flex flex-col z-40 shrink-0">
+      <div class="h-12 px-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/70 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+          <span class="text-xs font-bold text-zinc-900">Aviweb AI Assistant</span>
+        </div>
+        <button onclick="toggleAiDrawer()" class="p-1 text-zinc-400 hover:text-zinc-700 rounded-lg cursor-pointer" title="Close AI Assistant">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="p-3 border-b border-zinc-100 bg-white flex flex-wrap gap-1.5 shrink-0">
+        <button onclick="runAiQuickPrompt('Set up logo-only header and match logo colors')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition cursor-pointer">Logo-only & colors</button>
+        <button onclick="runAiQuickPrompt('Pick a luxury long-haul template from the 105+ library')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition cursor-pointer">105+ Templates</button>
+        <button onclick="runAiQuickPrompt('Add a 3-3 cabin map for an A320')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition cursor-pointer">Cabin map setup</button>
+        <button onclick="runAiQuickPrompt('Enable loyalty miles and partnership page')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition cursor-pointer">Miles & partnerships</button>
+      </div>
+
+      <!-- Free Reference Picture Design Strip inside AI Assistant -->
+      <div class="px-3.5 py-2.5 border-b border-indigo-100 bg-indigo-50/60 space-y-2 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-indigo-950">Free Design From Picture</span>
+          <label class="text-[10px] font-bold text-indigo-700 hover:text-indigo-900 underline cursor-pointer">
+            Attach Photo
+            <input id="refImageInputAi" type="file" accept="image/*" onchange="handleReferenceImageUpload(event, 'ai')" class="hidden" />
+          </label>
+        </div>
+        <div id="aiRefPreviewRow" class="hidden items-center justify-between gap-2 bg-white border border-indigo-200 rounded-lg p-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="aiRefPreviewImg" src="" alt="Uploaded inspiration" class="w-9 h-7 rounded object-cover shrink-0" />
+            <span id="aiRefFileName" class="text-[10px] font-semibold text-zinc-700 truncate">inspiration.png</span>
+          </div>
+          <button type="button" onclick="generateDesignFromReference()" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold shrink-0 cursor-pointer">
+            Build Free Theme
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Feed -->
+      <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-100 text-zinc-800 leading-relaxed">
+          Hi! I'm the <strong>Aviweb AI Assistant</strong>. Ask me anything or tell me what to configure—like logo-only mode, matching logo colors, Alaska-style partner tails, cabin maps, a loading screen, miles, or extra pages.
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <form onsubmit="handleAiSubmit(event)" class="p-3 border-t border-zinc-200 bg-zinc-50/70 flex gap-2 shrink-0">
+        <input id="aiPromptInput" type="text" required placeholder="Ask Aviweb AI or give a command..." class="flex-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs outline-none focus:border-zinc-900" />
+        <button type="submit" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0 cursor-pointer">Send</button>
+      </form>
+    </aside>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+    <div class="bg-zinc-900 text-white px-4 py-2.5 rounded-xl shadow-xl border border-zinc-700 flex items-center gap-2 text-xs font-medium">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <!-- Publish Guide Modal -->
+  <div id="hostingModal" class="fixed inset-0 z-50 hidden bg-zinc-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-zinc-200">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold text-zinc-900">Publish on GitHub Pages</h3>
+          <p class="text-xs text-zinc-500 mt-0.5">Free, fast, and no database needed.</p>
+        </div>
+        <button onclick="closeHostingModal()" class="text-zinc-400 hover:text-zinc-700 p-1 rounded-lg cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ol class="list-decimal list-inside space-y-2 text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded-xl p-4 leading-relaxed">
+        <li>Click <strong class="text-zinc-900">Export HTML</strong> to download your standalone <code>index.html</code> (includes your logo, tail fins, cabin maps, loading screen, and modules).</li>
+        <li>Upload <code>index.html</code> to a public GitHub repository.</li>
+        <li>Open <strong class="text-zinc-900">Settings → Pages</strong>, pick the <code>main</code> branch, and save.</li>
+        <li>Share your live link with your virtual airline community!</li>
+      </ol>
+      <div class="mt-4 flex justify-end">
+        <button onclick="closeHostingModal()" class="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'aviweb_studio_v4';
+    const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const TEMPLATE_CATEGORIES = [
+      'All',
+      'Modern Sky',
+      'Executive Heritage',
+      'Bold Regional',
+      'Long-Haul Flagship',
+      'Boutique & Resort',
+      'Cargo & Charter',
+      'Low-Cost & Leisure',
+      'Alliance & Hub',
+      'Vintage & Retro',
+      'Eco & Electric'
+    ];
+
+    // Generate 105 distinct airline website templates across 10 aviation categories
+    const AIRLINE_TEMPLATES = (() => {
+      const specs = [
+        { cat: 'Modern Sky', layout: 'modern', prefixes: ['Skyline', 'Cloudline', 'AeroPulse', 'JetStream', 'ClearAir', 'Horizon', 'Stratos', 'Jetway', 'Nimbus', 'Cirrus', 'Veloce'], colors: ['#2563EB', '#0284C7', '#0EA5E9', '#3B82F6', '#1D4ED8'], sec: ['#0F172A', '#1E293B'], desc: 'Clean modern airline hero with live route spotlight and crisp schedule grid.' },
+        { cat: 'Executive Heritage', layout: 'heritage', prefixes: ['Imperial', 'Sovereign', 'Grandeur', 'CrownWing', 'Royal Crest', 'Ambassador', 'Legacy', 'Cavalier', 'Regent', 'Astoria', 'Windsor'], colors: ['#1E3A8A', '#7C2D12', '#312E81', '#14532D', '#4C1D95'], sec: ['#0F172A', '#18181B'], desc: 'Classic flag-carrier editorial layout with serif headlines and refined contrast.' },
+        { cat: 'Bold Regional', layout: 'regional', prefixes: ['Cascade', 'Highland', 'Canyon', 'Bayou', 'Valley', 'Ridgeway', 'HarborLink', 'Timberline', 'Mesa', 'SoundAir', 'Coastline'], colors: ['#4F46E5', '#0D9488', '#D97706', '#DC2626', '#2563EB'], sec: ['#0F172A', '#111827'], desc: 'High-energy split hero and regional commuter route cards built for short hops.' },
+        { cat: 'Long-Haul Flagship', layout: 'heritage', prefixes: ['TransOcean', 'InterConti', 'GlobeStar', 'Meridian', 'Equator', 'Hemisphere', 'Polaris', 'Odyssey', 'Zephyr', 'Atlas', 'Voyager'], colors: ['#1D4ED8', '#0F766E', '#1E293B', '#4338CA', '#991B1B'], sec: ['#090D16', '#0F172A'], desc: 'Widebody international carrier presentation highlighting cabins, hubs, and long routes.' },
+        { cat: 'Boutique & Resort', layout: 'modern', prefixes: ['CoralBay', 'Lagoon', 'Solstice', 'Sunseeker', 'Atoll', 'Palmetto', 'BreezeAir', 'AzureIsle', 'Tradewind', 'Oasis', 'Sandbar'], colors: ['#06B6D4', '#F59E0B', '#10B981', '#EC4899', '#0284C7'], sec: ['#0F172A', '#134E4A'], desc: 'Sunlit leisure and island-hopping airline style with bright accents and airy cards.' },
+        { cat: 'Cargo & Charter', layout: 'regional', prefixes: ['HeavyLift', 'FreightLine', 'CargoPro', 'IronWing', 'BulkAir', 'Expedite', 'AtlasCargo', 'Payload', 'RampMaster', 'airBridge', 'TitanAir'], colors: ['#EA580C', '#CA8A04', '#334155', '#B91C1C', '#0369A1'], sec: ['#111827', '#1E293B'], desc: 'Industrial charter and air-freight showcase focused on fleet capacity and routes.' },
+        { cat: 'Low-Cost & Leisure', layout: 'regional', prefixes: ['GoFly', 'BuzzAir', 'HopperJet', 'SmartFare', 'DashDirect', 'ZoomRoute', 'SunnyHop', 'QuickWing', 'AirPop', 'EasySpan', 'FastTrack'], colors: ['#16A34A', '#F97316', '#2563EB', '#E11D48', '#7C3AED'], sec: ['#0F172A', '#18181B'], desc: 'Punchy, fast-paced low-fare airline design with bold badges and clear routes.' },
+        { cat: 'Alliance & Hub', layout: 'modern', prefixes: ['HubConnect', 'SkyLink', 'CrossWay', 'NetworkOne', 'Gateway', 'TransitAir', 'UnionWing', 'MetroHub', 'StarBridge', 'ApexHub', 'Lineage'], colors: ['#2563EB', '#4F46E5', '#0891B2', '#059669', '#3730A3'], sec: ['#0F172A', '#1E293B'], desc: 'Connection-focused layout built for codeshares, partner tails, and hub networks.' },
+        { cat: 'Vintage & Retro', layout: 'heritage', prefixes: ['Clipper', 'Constellation', 'Stratoliner', 'SilverWing', 'PanAmic', 'GoldenEra', ' Skylark', ' CometLine', 'Starliner', 'Pioneer', 'AeroClub'], colors: ['#B45309', '#991B1B', '#1E40AF', '#3F6212', '#78350F'], sec: ['#1C1917', '#0F172A'], desc: 'Golden-age aviation styling with classic typography and heritage tail stripes.' },
+        { cat: 'Eco & Electric', layout: 'modern', prefixes: ['GreenSkies', 'EcoJet', 'VoltAir', 'PureGlide', 'BioWing', 'CleanLift', 'SolarisAir', 'HydroFlight', 'ZeroRoute', 'TerraAir', 'LeafJet'], colors: ['#059669', '#10B981', '#0D9488', '#16A34A', '#0284C7'], sec: ['#064E3B', '#0F172A'], desc: 'Fresh sustainable aviation theme with calm greens and clean modern cards.' }
+      ];
+
+      const list = [];
+      let counter = 1;
+      specs.forEach((group, gIdx) => {
+        group.prefixes.forEach((prefix, pIdx) => {
+          const id = `tpl-${String(counter).padStart(3, '0')}`;
+          const cleanPrefix = prefix.trim();
+          const name = `${cleanPrefix} ${String(counter).padStart(2, '0')}`;
+          const color = group.colors[(pIdx + gIdx) % group.colors.length];
+          const secondaryColor = group.sec[(pIdx + gIdx) % group.sec.length];
+          list.push({
+            id,
+            name,
+            category: group.cat,
+            layout: group.layout,
+            color,
+            secondaryColor,
+            description: group.desc
+          });
+          counter++;
+        });
+      });
+      return list;
+    })();
+
+    let activeTemplateCategory = 'All';
+    let referenceDesignData = { imageDataUrl: '', note: '', summary: '' };
+    let pendingPartnerTailImage = '';
+    let pendingFleetPhoto = '';
+    let pendingFlightPlanePhoto = '';
+
+    function getTemplateById(id) {
+      return AIRLINE_TEMPLATES.find(t => t.id === id) || AIRLINE_TEMPLATES[0];
+    }
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: 'Meridian Express',
+        iata: 'MX',
+        tagline: 'Connecting the Pacific Northwest and Beyond',
+        color: '#2563EB',
+        secondaryColor: '#0F172A',
+        customColors: ['#2563EB'],
+        template: 'modern',
+        templateId: 'tpl-001',
+        logo: '',
+        logoOnly: false,
+        about: 'Meridian Express is a virtual regional airline headquartered in Seattle. We connect coastal hubs and mountain communities with modern turboprops, regional jets, and trusted partner codeshares.'
+      },
+      tails: {
+        ownColor: '#2563EB',
+        ownStripe: '#38BDF8',
+        ownLabel: 'MX',
+        ownImage: '',
+        partners: [
+          { id: 1, name: 'Cascade Partner', code: 'CP', color: '#0F766E', stripe: '#FBBF24', image: '' },
+          { id: 2, name: 'Harbor Air Link', code: 'HA', color: '#7C3AED', stripe: '#F472B6', image: '' }
+        ]
+      },
+      cabinMaps: [
+        {
+          id: 1,
+          aircraft: 'Embraer E175',
+          config: '2-2',
+          firstRows: 2,
+          econRows: 6,
+          exitRow: 5,
+          notes: 'Dual-class regional cabin • Power outlets & streaming entertainment'
+        }
+      ],
+      loader: {
+        enabled: true,
+        logo: '',
+        text: 'Preparing flight deck, routes & cabin maps...',
+        style: 'progress',
+        afterAction: 'homepage'
+      },
+      modules: {
+        partners: true,
+        partnersNote: 'Earn reciprocal benefits and seamless connections across partner airlines.',
+        miles: true,
+        milesName: 'Meridian SkyMiles',
+        milesPerks: 'Silver Wing • Gold Horizon • Platinum Flight Deck',
+        timetable: true,
+        news: false,
+        newsHeadline: 'Expanded Pacific Northwest weekend service now open!',
+        alliance: false,
+        allianceName: 'Pacific Sky Alliance',
+        customOptions: ['Pilot Roster & Dispatch Board']
+      },
+      fleet: [
+        { id: 1, model: 'De Havilland Dash 8 Q400', meta: '6 aircraft', notes: '78 seats • Regional', photo: '' },
+        { id: 2, model: 'Embraer E175', meta: '4 aircraft', notes: '76 seats • Dual-class', photo: '' },
+        { id: 3, model: 'Airbus A220-100', meta: '2 aircraft', notes: '120 seats • Long-range', photo: '' }
+      ],
+      destinations: [
+        { id: 1, code: 'SEA', city: 'Seattle', country: 'United States' },
+        { id: 2, code: 'WEN', city: 'Wenatchee', country: 'United States' },
+        { id: 3, code: 'PDX', city: 'Portland', country: 'United States' },
+        { id: 4, code: 'YVR', city: 'Vancouver', country: 'Canada' }
+      ],
+      flights: [
+        {
+          id: 1,
+          type: 'regular',
+          number: 'MX204',
+          origin: 'SEA',
+          dest: 'WEN',
+          aircraft: 'Dash 8 Q400',
+          days: ['Mon', 'Wed', 'Fri'],
+          opAirline: '',
+          opNumber: '',
+          planePhoto: ''
+        },
+        {
+          id: 2,
+          type: 'regular',
+          number: 'MX108',
+          origin: 'SEA',
+          dest: 'PDX',
+          aircraft: 'Embraer E175',
+          days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          opAirline: '',
+          opNumber: '',
+          planePhoto: ''
+        },
+        {
+          id: 3,
+          type: 'codeshare',
+          number: 'MX512',
+          origin: 'SEA',
+          dest: 'YVR',
+          aircraft: 'Airbus A220-100',
+          days: ['Tue', 'Thu', 'Sat', 'Sun'],
+          opAirline: 'Cascade Partner',
+          opNumber: 'CP402',
+          planePhoto: ''
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentFlightType = 'regular';
+    let selectedDays = ['Mon', 'Wed', 'Fri'];
+
+    const TEMPLATE_NAMES = {
+      modern: 'Modern Sky',
+      heritage: 'Executive Heritage',
+      regional: 'Bold Regional'
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg = 'Saved') {
+      const toast = document.getElementById('toast');
+      const label = document.getElementById('toastMessage');
+      if (!toast || !label) return;
+      label.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__aviwebToastTimer);
+      window.__aviwebToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function saveState(toastMsg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const statusEl = document.getElementById('statusText');
+        if (statusEl) statusEl.textContent = 'Saved locally';
+      } catch (err) {
+        console.warn('Could not persist state to localStorage:', err);
+      }
+      renderPreview();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-zinc-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('border-zinc-200/80', active);
+        btn.classList.toggle('text-zinc-500', !active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+    }
+
+    function setPreviewDevice(device) {
+      const mockup = document.getElementById('browserMockup');
+      const btnDesktop = document.getElementById('btnViewDesktop');
+      const btnMobile = document.getElementById('btnViewMobile');
+      const isMobile = device === 'mobile';
+
+      if (mockup) {
+        mockup.classList.toggle('max-w-[1040px]', !isMobile);
+        mockup.classList.toggle('max-w-[390px]', isMobile);
+      }
+      if (btnDesktop && btnMobile) {
+        btnDesktop.className = !isMobile
+          ? 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-white text-zinc-900 shadow-sm transition cursor-pointer'
+          : 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium text-zinc-500 hover:text-zinc-900 transition cursor-pointer';
+        btnMobile.className = isMobile
+          ? 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-white text-zinc-900 shadow-sm transition cursor-pointer'
+          : 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium text-zinc-500 hover:text-zinc-900 transition cursor-pointer';
+      }
+    }
+
+    function setMobilePane(pane) {
+      const editPane = document.getElementById('editorPane');
+      const prevPane = document.getElementById('previewPane');
+      const tabEdit = document.getElementById('mobTabEdit');
+      const tabPrev = document.getElementById('mobTabPrev');
+      const showPreview = pane === 'preview';
+
+      if (editPane && prevPane) {
+        editPane.classList.toggle('hidden', showPreview);
+        prevPane.classList.toggle('hidden', !showPreview);
+        prevPane.classList.toggle('flex', showPreview);
+      }
+      if (tabEdit && tabPrev) {
+        tabEdit.className = !showPreview
+          ? 'px-2.5 py-1 rounded text-xs font-semibold bg-white text-zinc-900 shadow-sm'
+          : 'px-2.5 py-1 rounded text-xs font-semibold text-zinc-500';
+        tabPrev.className = showPreview
+          ? 'px-2.5 py-1 rounded text-xs font-semibold bg-white text-zinc-900 shadow-sm'
+          : 'px-2.5 py-1 rounded text-xs font-semibold text-zinc-500';
+      }
+    }
+
+    function openHostingModal() {
+      document.getElementById('hostingModal')?.classList.remove('hidden');
+    }
+
+    function closeHostingModal() {
+      document.getElementById('hostingModal')?.classList.add('hidden');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      selectedDays = ['Mon', 'Wed', 'Fri'];
+      setFlightType('regular');
+      syncAllUI();
+      renderPreview();
+      showToast('Reset to Meridian Express demo');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+            tails: { ...DEFAULT_STATE.tails, ...(parsed.tails || {}) },
+            loader: { ...DEFAULT_STATE.loader, ...(parsed.loader || {}) },
+            modules: { ...DEFAULT_STATE.modules, ...(parsed.modules || {}) }
+          };
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    // 105+ Template Library Rendering & Selection
+    function renderTemplateCategoryBar() {
+      const bar = document.getElementById('templateCategoryBar');
+      if (!bar) return;
+      bar.innerHTML = TEMPLATE_CATEGORIES.map(cat => {
+        const active = activeTemplateCategory === cat;
+        return `<button type="button" onclick="selectTemplateCategory('${escapeHtml(cat)}')" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition cursor-pointer ${
+          active ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400'
+        }">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectTemplateCategory(cat) {
+      activeTemplateCategory = cat;
+      renderTemplateCategoryBar();
+      renderTemplateLibrary();
+    }
+
+    function getFilteredTemplates() {
+      const q = (document.getElementById('templateSearchInput')?.value || '').trim().toLowerCase();
+      return AIRLINE_TEMPLATES.filter(t => {
+        const matchesCat = activeTemplateCategory === 'All' || t.category === activeTemplateCategory;
+        const matchesQuery = !q ||
+          t.name.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
+          t.description.toLowerCase().includes(q) ||
+          t.id.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+    }
+
+    function renderTemplateLibrary() {
+      const grid = document.getElementById('templateLibraryGrid');
+      const countEl = document.getElementById('templateLibraryCount');
+      if (!grid) return;
+      const items = getFilteredTemplates();
+      if (countEl) {
+        countEl.textContent = `Showing ${items.length} of ${AIRLINE_TEMPLATES.length} airline templates`;
+      }
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="p-4 text-center text-xs text-zinc-500 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">No templates match your filter.</div>`;
+        return;
+      }
+
+      const currentId = state.profile.templateId || 'tpl-001';
+      grid.innerHTML = items.map(t => {
+        const isSelected = t.id === currentId;
+        return `
+          <button type="button" onclick="applyLibraryTemplate('${t.id}')" class="w-full text-left p-2.5 rounded-xl border-2 transition cursor-pointer flex items-center gap-3 ${
+            isSelected ? 'border-zinc-900 bg-zinc-50/90' : 'border-zinc-200 hover:border-zinc-300 bg-white'
+          }">
+            <div class="w-16 h-12 rounded-lg border border-zinc-200 overflow-hidden shrink-0 flex flex-col shadow-2xs">
+              <div class="h-6 w-full flex items-end p-1" style="background:${t.secondaryColor};">
+                <span class="h-1.5 w-8 rounded-full" style="background:${t.color};"></span>
+              </div>
+              <div class="flex-1 bg-white p-1 flex gap-1">
+                <span class="flex-1 rounded-xs bg-zinc-100"></span>
+                <span class="flex-1 rounded-xs bg-zinc-100"></span>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(t.name)}</span>
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ${
+                  isSelected ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600'
+                }">${isSelected ? 'Active' : escapeHtml(t.category)}</span>
+              </div>
+              <p class="text-[10px] text-zinc-500 line-clamp-1 mt-0.5">${escapeHtml(t.description)}</p>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function applyLibraryTemplate(templateId) {
+      const tpl = getTemplateById(templateId);
+      state.profile.templateId = tpl.id;
+      state.profile.template = tpl.layout;
+      state.profile.color = tpl.color;
+      state.profile.secondaryColor = tpl.secondaryColor;
+      if (!state.profile.customColors.includes(tpl.color)) {
+        state.profile.customColors.push(tpl.color);
+      }
+      document.getElementById('activeTemplateLabel').textContent = `${tpl.name} (${tpl.category})`;
+      document.getElementById('activeColorHex').textContent = tpl.color.toUpperCase();
+      document.getElementById('customColorPicker').value = tpl.color;
+      document.getElementById('primaryHexInput').value = tpl.color;
+      document.getElementById('secondaryColorPicker').value = tpl.secondaryColor;
+      document.getElementById('secondaryHexInput').value = tpl.secondaryColor;
+
+      renderCustomLogoSwatches();
+      renderTemplateLibrary();
+      saveState(`Applied ${tpl.name}`);
+    }
+
+    // Free Design From Reference Picture (Color Extraction + Layout Matching)
+    function handleReferenceImageUpload(event, source) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('Choose a reference image under 3 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        referenceDesignData.imageDataUrl = dataUrl;
+
+        const thumb = document.getElementById('refImageThumb');
+        const ph = document.getElementById('refImagePlaceholder');
+        if (thumb && ph) {
+          thumb.src = dataUrl;
+          thumb.classList.remove('hidden');
+          ph.classList.add('hidden');
+        }
+
+        const aiRow = document.getElementById('aiRefPreviewRow');
+        const aiImg = document.getElementById('aiRefPreviewImg');
+        const aiName = document.getElementById('aiRefFileName');
+        if (aiRow && aiImg && aiName) {
+          aiImg.src = dataUrl;
+          aiName.textContent = file.name;
+          aiRow.classList.remove('hidden');
+          aiRow.classList.add('flex');
+        }
+
+        extractDominantColorsFromImage(dataUrl, ({ primary, secondary }) => {
+          referenceDesignData.extractedPrimary = primary;
+          referenceDesignData.extractedSecondary = secondary;
+          showToast(`Sampled palette ${primary} & ${secondary} from picture`);
+        });
+
+        if (source === 'ai') {
+          appendAiMessage('ai', `Attached <strong>${escapeHtml(file.name)}</strong>. Click <strong>Build Free Theme</strong> or tell me what style you want from it!`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function extractDominantColorsFromImage(dataUrl, callback) {
+      const img = new Image();
+      img.onload = function() {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = 48;
+          canvas.height = 48;
+          ctx.drawImage(img, 0, 0, 48, 48);
+          const data = ctx.getImageData(0, 0, 48, 48).data;
+
+          let saturatedSum = [0, 0, 0, 0];
+          let darkSum = [0, 0, 0, 0];
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+            if (a < 128) continue;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const sat = max === 0 ? 0 : (max - min) / max;
+
+            if (sat > 0.28 && max > 55) {
+              saturatedSum[0] += r;
+              saturatedSum[1] += g;
+              saturatedSum[2] += b;
+              saturatedSum[3]++;
+            } else if (max < 95) {
+              darkSum[0] += r;
+              darkSum[1] += g;
+              darkSum[2] += b;
+              darkSum[3]++;
+            }
+          }
+
+          const toHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+          const primary = saturatedSum[3] > 0
+            ? toHex(saturatedSum[0] / saturatedSum[3], saturatedSum[1] / saturatedSum[3], saturatedSum[2] / saturatedSum[3])
+            : '#2563EB';
+
+          const secondary = darkSum[3] > 0
+            ? toHex(darkSum[0] / darkSum[3], darkSum[1] / darkSum[3], darkSum[2] / darkSum[3])
+            : '#0F172A';
+
+          callback({ primary, secondary });
+        } catch (err) {
+          callback({ primary: '#2563EB', secondary: '#0F172A' });
+        }
+      };
+      img.src = dataUrl;
+    }
+
+    function generateDesignFromReference() {
+      const panelNote = (document.getElementById('refDesignPromptPanel')?.value || '').trim();
+      const aiNote = (document.getElementById('aiPromptInput')?.value || '').trim();
+      const note = panelNote || aiNote || referenceDesignData.note || '';
+      referenceDesignData.note = note;
+
+      const lower = note.toLowerCase();
+      let layout = 'modern';
+      if (lower.includes('luxury') || lower.includes('heritage') || lower.includes('classic') || lower.includes('retro')) {
+        layout = 'heritage';
+      } else if (lower.includes('bold') || lower.includes('cargo') || lower.includes('regional') || lower.includes('split')) {
+        layout = 'regional';
+      }
+
+      const primary = referenceDesignData.extractedPrimary || state.profile.color || '#2563EB';
+      const secondary = referenceDesignData.extractedSecondary || '#0F172A';
+
+      state.profile.template = layout;
+      state.profile.templateId = 'custom-ref';
+      state.profile.color = primary;
+      state.profile.secondaryColor = secondary;
+      if (!state.profile.customColors.includes(primary)) {
+        state.profile.customColors.push(primary);
+      }
+      if (note) {
+        state.profile.tagline = note.length > 90 ? note.slice(0, 90) : `${state.profile.name} — ${note}`;
+      }
+
+      const summary = `Custom Reference Theme (${TEMPLATE_NAMES[layout]}, ${primary} / ${secondary})`;
+      referenceDesignData.summary = summary;
+
+      const banner = document.getElementById('refDesignResultBanner');
+      if (banner) {
+        banner.textContent = `Applied ${summary}${note ? ` • "${note}"` : ''} to live preview!`;
+        banner.classList.remove('hidden');
+      }
+
+      document.getElementById('activeTemplateLabel').textContent = summary;
+      document.getElementById('activeColorHex').textContent = primary;
+      document.getElementById('customColorPicker').value = primary;
+      document.getElementById('primaryHexInput').value = primary;
+      document.getElementById('secondaryColorPicker').value = secondary;
+      document.getElementById('secondaryHexInput').value = secondary;
+      document.getElementById('inputTagline').value = state.profile.tagline;
+
+      renderCustomLogoSwatches();
+      renderTemplateLibrary();
+      saveState('Generated free custom design from reference');
+
+      const aiFeed = document.getElementById('aiChatMessages');
+      if (aiFeed && !document.getElementById('aiDrawer').classList.contains('hidden')) {
+        appendAiMessage('ai', `Created a free custom airline design inspired by your reference${referenceDesignData.imageDataUrl ? ' picture' : ''}${note ? ` ("<em>${escapeHtml(note)}</em>")` : ''}: layout <strong>${TEMPLATE_NAMES[layout]}</strong>, primary <strong>${primary}</strong>, secondary <strong>${secondary}</strong>.`);
+      }
+    }
+
+    function selectTemplate(tpl) {
+      state.profile.template = tpl;
+      document.getElementById('activeTemplateLabel').textContent = TEMPLATE_NAMES[tpl];
+      selectTemplateUIOnly(tpl);
+      saveState(`Switched to ${TEMPLATE_NAMES[tpl]}`);
+    }
+
+    function selectTemplateUIOnly(tpl) {
+      document.querySelectorAll('.tpl-card').forEach(card => {
+        const active = card.dataset.template === tpl;
+        card.classList.toggle('border-zinc-900', active);
+        card.classList.toggle('bg-zinc-50/70', active);
+        card.classList.toggle('border-zinc-200', !active);
+        card.classList.toggle('bg-white', !active);
+        card.querySelector('.tpl-badge').classList.toggle('hidden', !active);
+      });
+    }
+
+    function normalizeHex(val) {
+      if (!val) return null;
+      let clean = val.trim();
+      if (!clean.startsWith('#')) clean = '#' + clean;
+      if (/^#[0-9A-Fa-f]{6}$/.test(clean)) return clean.toUpperCase();
+      if (/^#[0-9A-Fa-f]{3}$/.test(clean)) {
+        const [, r, g, b] = clean;
+        return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+      }
+      return null;
+    }
+
+    function setAccentColor(hex) {
+      const norm = normalizeHex(hex) || '#2563EB';
+      state.profile.color = norm;
+      document.getElementById('activeColorHex').textContent = norm;
+      document.getElementById('customColorPicker').value = norm;
+      document.getElementById('primaryHexInput').value = norm;
+      highlightColorUIOnly(norm);
+      saveState();
+    }
+
+    function setSecondaryColor(hex) {
+      const norm = normalizeHex(hex) || '#0F172A';
+      state.profile.secondaryColor = norm;
+      document.getElementById('secondaryColorPicker').value = norm;
+      document.getElementById('secondaryHexInput').value = norm;
+      saveState();
+    }
+
+    function applyHexInput(val, target) {
+      const norm = normalizeHex(val);
+      if (!norm) {
+        showToast('Enter a valid hex like #1D4ED8');
+        return;
+      }
+      if (target === 'secondary') setSecondaryColor(norm);
+      else setAccentColor(norm);
+    }
+
+    function addCustomLogoColor() {
+      const typed = normalizeHex(document.getElementById('logoColorHexEntry').value);
+      const picked = normalizeHex(document.getElementById('logoColorSwatchInput').value);
+      const chosen = typed || picked;
+      if (!chosen) return;
+
+      if (!Array.isArray(state.profile.customColors)) state.profile.customColors = [];
+      if (!state.profile.customColors.includes(chosen)) {
+        state.profile.customColors.push(chosen);
+      }
+      document.getElementById('logoColorHexEntry').value = '';
+      renderCustomLogoSwatches();
+      setAccentColor(chosen);
+      showToast(`Added logo color ${chosen}`);
+    }
+
+    function renderCustomLogoSwatches() {
+      const wrap = document.getElementById('customLogoSwatchesWrap');
+      const container = document.getElementById('customLogoSwatches');
+      const colors = state.profile.customColors || [];
+      if (!colors.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      container.innerHTML = colors.map(hex => `
+        <button type="button" onclick="setAccentColor('${hex}')" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-zinc-200 bg-white hover:border-zinc-400 text-[11px] font-mono font-semibold text-zinc-700 cursor-pointer">
+          <span class="w-3.5 h-3.5 rounded-sm border border-black/10" style="background:${hex}"></span>
+          ${hex}
+        </button>
+      `).join('');
+    }
+
+    function highlightColorUIOnly(hex) {
+      const normalized = (hex || '').toUpperCase();
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        const active = btn.dataset.color.toUpperCase() === normalized;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-zinc-900', active);
+        btn.classList.toggle('border-zinc-900', active);
+      });
+    }
+
+    // Profile & Logo-Only Mode
+    function updateUrlBar() {
+      const slug = (state.profile.name || 'my-airline').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-airline';
+      document.getElementById('previewUrl').textContent = `${slug}.github.io`;
+    }
+
+    function updateProfile() {
+      state.profile.name = document.getElementById('inputName').value || 'Your Airline';
+      state.profile.iata = (document.getElementById('inputIata').value || 'AV').toUpperCase();
+      state.profile.tagline = document.getElementById('inputTagline').value;
+      state.profile.about = document.getElementById('inputAbout').value;
+      state.profile.logoOnly = document.getElementById('toggleLogoOnly').checked;
+      updateUrlBar();
+      updateLogoUI();
+      saveState();
+    }
+
+    function updateLogoUI() {
+      const img = document.getElementById('logoPreviewImg');
+      const mono = document.getElementById('logoFallbackMonogram');
+      const removeBtn = document.getElementById('btnRemoveLogo');
+      const hasLogo = !!state.profile.logo;
+
+      if (mono) {
+        mono.textContent = (state.profile.iata || 'AV').toUpperCase().slice(0, 3);
+        mono.classList.toggle('hidden', hasLogo);
+      }
+      if (img) {
+        img.src = state.profile.logo || '';
+        img.classList.toggle('hidden', !hasLogo);
+      }
+      if (removeBtn) {
+        removeBtn.classList.toggle('hidden', !hasLogo);
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Choose a logo under 2 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.profile.logo = e.target.result;
+        state.profile.logoOnly = true;
+        const toggle = document.getElementById('toggleLogoOnly');
+        if (toggle) toggle.checked = true;
+        updateLogoUI();
+        saveState('Uploaded airline logo (Logo-only mode enabled)');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeLogo() {
+      state.profile.logo = '';
+      const inp = document.getElementById('logoFileInput');
+      if (inp) inp.value = '';
+      updateLogoUI();
+      saveState('Removed custom logo');
+    }
+
+    // Tail Fins (Alaska-style Airline & Partner Tails + Custom Uploaded Tail Images)
+    function renderTailSvg(color, stripe, label, sizeClass = 'w-14 h-16', customImage = '') {
+      if (customImage) {
+        return `<img src="${customImage}" alt="${escapeHtml(label || 'Airline tail')}" class="${sizeClass} rounded-xl object-cover border border-zinc-200 bg-white shrink-0 shadow-xs" />`;
+      }
+      return `
+        <svg class="${sizeClass} shrink-0 drop-shadow-xs" viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 88L42 10H72L52 88H18Z" fill="${escapeHtml(color)}"/>
+          <path d="M35 34L66 26L63 38L31 46L35 34Z" fill="${escapeHtml(stripe)}"/>
+          <text x="46" y="66" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="16" letter-spacing="0.04em">${escapeHtml((label || '').slice(0, 4))}</text>
+        </svg>`;
+    }
+
+    function handleOwnTailImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Choose a tail image under 2 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.tails.ownImage = e.target.result;
+        renderOwnTailPreview();
+        saveState('Uploaded airline tail image');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeOwnTailImage() {
+      state.tails.ownImage = '';
+      renderOwnTailPreview();
+      saveState('Cleared custom tail image');
+    }
+
+    function handlePartnerTailImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Choose a tail image under 2 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingPartnerTailImage = e.target.result;
+        const badge = document.getElementById('partnerTailImageBadge');
+        if (badge) badge.textContent = file.name;
+        showToast('Partner tail image ready');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateTailSettings() {
+      state.tails.ownColor = document.getElementById('ownTailColor').value;
+      state.tails.ownStripe = document.getElementById('ownTailStripe').value;
+      state.tails.ownLabel = (document.getElementById('ownTailLabel').value || state.profile.iata || 'MX').toUpperCase();
+      renderOwnTailPreview();
+      saveState();
+    }
+
+    function renderOwnTailPreview() {
+      document.getElementById('ownTailPreview').innerHTML = renderTailSvg(
+        state.tails.ownColor,
+        state.tails.ownStripe,
+        state.tails.ownLabel,
+        'w-16 h-20',
+        state.tails.ownImage
+      );
+      document.getElementById('btnRemoveOwnTailImg')?.classList.toggle('hidden', !state.tails.ownImage);
+    }
+
+    function addPartnerTail(e) {
+      e.preventDefault();
+      state.tails.partners.push({
+        id: Date.now(),
+        name: document.getElementById('partnerName').value.trim(),
+        code: document.getElementById('partnerCode').value.trim().toUpperCase(),
+        color: document.getElementById('partnerTailColor').value,
+        stripe: document.getElementById('partnerTailStripe').value,
+        image: pendingPartnerTailImage
+      });
+      pendingPartnerTailImage = '';
+      const inp = document.getElementById('partnerTailImageInput');
+      if (inp) inp.value = '';
+      const badge = document.getElementById('partnerTailImageBadge');
+      if (badge) badge.textContent = 'Using vector tail';
+      e.target.reset();
+      renderPartnerTailsList();
+      saveState('Partner tail fin added');
+    }
+
+    function deletePartnerTail(id) {
+      state.tails.partners = state.tails.partners.filter(p => p.id !== id);
+      renderPartnerTailsList();
+      saveState('Partner tail removed');
+    }
+
+    function renderPartnerTailsList() {
+      const el = document.getElementById('partnerTailsList');
+      if (!state.tails.partners.length) {
+        el.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">No partner tails added yet.</p>`;
+        return;
+      }
+      el.innerHTML = state.tails.partners.map(p => `
+        <div class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-zinc-200">
+          <div class="flex items-center gap-3">
+            ${renderTailSvg(p.color, p.stripe, p.code, 'w-10 h-12', p.image)}
+            <div>
+              <div class="text-xs font-bold text-zinc-900">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-zinc-500">Tail code: ${escapeHtml(p.code)}${p.image ? ' • Custom image' : ''}</div>
+            </div>
+          </div>
+          <button onclick="deletePartnerTail(${p.id})" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Delete">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Cabin Maps Builder
+    function buildCabinSeatMapHtml(cabin, accentColor) {
+      const sides = cabin.config.split('-').map(n => parseInt(n, 10) || 2);
+      const letters = 'ABCDEFGHJK';
+      let lIdx = 0;
+      const sideGroups = sides.map(count => {
+        const arr = [];
+        for (let i = 0; i < count; i++) arr.push(letters[lIdx++] || 'X');
+        return arr;
+      });
+
+      const firstR = Math.max(0, Math.min(8, parseInt(cabin.firstRows, 10) || 0));
+      const econR = Math.max(1, Math.min(18, parseInt(cabin.econRows, 10) || 6));
+      const exitR = parseInt(cabin.exitRow, 10) || 0;
+      const totalRows = firstR + econR;
+
+      let rowsHtml = '';
+      for (let r = 1; r <= totalRows; r++) {
+        const isFirst = r <= firstR;
+        const isExit = exitR > 0 && r === exitR;
+        const groupsHtml = sideGroups.map(grp => `
+          <div style="display:flex; gap:3px;">
+            ${grp.map(seatLetter => {
+              const bg = isFirst ? accentColor : (isExit ? '#059669' : '#e2e8f0');
+              const fg = isFirst || isExit ? '#ffffff' : '#334155';
+              return `<span title="Seat ${r}${seatLetter}" style="width:18px; height:18px; border-radius:4px; background:${bg}; color:${fg}; font-size:9px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;">${seatLetter}</span>`;
+            }).join('')}
+          </div>
+        `).join(`<span style="width:10px; display:inline-block;"></span>`);
+
+        rowsHtml += `
+          <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:4px;">
+            <span style="width:18px; font-size:9px; font-weight:700; color:#64748b; text-align:right;">${r}</span>
+            ${groupsHtml}
+            ${isExit ? `<span style="font-size:8px; font-weight:800; color:#059669; background:#d1fae5; padding:1px 4px; border-radius:3px;">EXIT</span>` : ''}
+          </div>`;
+      }
+
+      return `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; max-width:340px;">
+          <div style="text-align:center; font-size:9px; font-weight:800; letter-spacing:0.12em; color:#64748b; text-transform:uppercase; margin-bottom:8px;">▲ Forward / Flight Deck ▲</div>
+          ${rowsHtml}
+          <div style="display:flex; gap:10px; justify-content:center; margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:9px; color:#475569;">
+            <span><strong style="color:${accentColor};">■</strong> First/Bus</span>
+            <span><strong style="color:#64748b;">■</strong> Main</span>
+            <span><strong style="color:#059669;">■</strong> Exit</span>
+          </div>
+        </div>`;
+    }
+
+    function addCabinMap(e) {
+      e.preventDefault();
+      state.cabinMaps.push({
+        id: Date.now(),
+        aircraft: document.getElementById('cabinAircraft').value.trim(),
+        config: document.getElementById('cabinConfig').value,
+        firstRows: parseInt(document.getElementById('cabinFirstRows').value, 10) || 0,
+        econRows: parseInt(document.getElementById('cabinEconRows').value, 10) || 6,
+        exitRow: parseInt(document.getElementById('cabinExitRow').value, 10) || 0,
+        notes: document.getElementById('cabinNotes').value.trim()
+      });
+      e.target.reset();
+      renderCabinMapsList();
+      saveState('Cabin map saved');
+    }
+
+    function deleteCabinMap(id) {
+      state.cabinMaps = state.cabinMaps.filter(c => c.id !== id);
+      renderCabinMapsList();
+      saveState('Cabin map removed');
+    }
+
+    function renderCabinMapsList() {
+      const el = document.getElementById('cabinMapsList');
+      if (!state.cabinMaps.length) {
+        el.innerHTML = `<p class="text-xs text-zinc-400 text-center py-5 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">No cabin maps created yet.</p>`;
+        return;
+      }
+      el.innerHTML = state.cabinMaps.map(c => `
+        <div class="p-3.5 bg-white rounded-xl border border-zinc-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-zinc-900">${escapeHtml(c.aircraft)} <span class="text-zinc-500 font-medium">(${escapeHtml(c.config)})</span></div>
+              <div class="text-[11px] text-zinc-500">${c.firstRows} First/Bus rows • ${c.econRows} Economy rows${c.notes ? ' • ' + escapeHtml(c.notes) : ''}</div>
+            </div>
+            <button onclick="deleteCabinMap(${c.id})" class="p-1 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Delete">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          <div class="overflow-x-auto">${buildCabinSeatMapHtml(c, state.profile.color)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Loading Screen Builder & Live Test
+    function updateLoaderSettings() {
+      state.loader.enabled = document.getElementById('loaderEnabled').checked;
+      state.loader.text = document.getElementById('loaderText').value;
+      state.loader.style = document.getElementById('loaderStyle').value;
+      state.loader.afterAction = document.getElementById('loaderAfterAction').value;
+      saveState();
+    }
+
+    function handleLoaderLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Choose an image under 2 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.loader.logo = e.target.result;
+        updateLoaderUI();
+        saveState('Loading screen image updated');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateLoaderUI() {
+      document.getElementById('loaderEnabled').checked = !!state.loader.enabled;
+      document.getElementById('loaderText').value = state.loader.text || '';
+      document.getElementById('loaderStyle').value = state.loader.style || 'progress';
+      document.getElementById('loaderAfterAction').value = state.loader.afterAction || 'homepage';
+
+      const img = document.getElementById('loaderLogoPreview');
+      const ph = document.getElementById('loaderLogoPlaceholder');
+      const splashSrc = state.loader.logo || state.profile.logo;
+      if (splashSrc) {
+        img.src = splashSrc;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function triggerPreviewLoader() {
+      const overlay = document.getElementById('studioLoaderOverlay');
+      const barWrap = document.getElementById('studioLoaderBarWrap');
+      const bar = document.getElementById('studioLoaderBar');
+      const spinner = document.getElementById('studioLoaderSpinner');
+      const msg = document.getElementById('studioLoaderMessage');
+      const img = document.getElementById('studioLoaderImg');
+      const mono = document.getElementById('studioLoaderMonogram');
+
+      const splashSrc = state.loader.logo || state.profile.logo;
+      mono.textContent = (state.profile.iata || 'MX').toUpperCase().slice(0, 3);
+      if (splashSrc) {
+        img.src = splashSrc;
+        img.classList.remove('hidden');
+        mono.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        mono.classList.remove('hidden');
+      }
+
+      msg.textContent = state.loader.text || `Launching ${state.profile.name}...`;
+      bar.style.background = state.profile.color;
+      bar.style.width = '15%';
+
+      const isSpinner = state.loader.style === 'spinner';
+      spinner.classList.toggle('hidden', !isSpinner);
+      barWrap.classList.toggle('hidden', isSpinner);
+
+      overlay.style.opacity = '1';
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => { bar.style.width = '75%'; }, 250);
+      setTimeout(() => { bar.style.width = '100%'; }, 650);
+      setTimeout(() => {
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          const iframe = document.getElementById('previewFrame');
+          try {
+            if (state.loader.afterAction === 'schedule') {
+              iframe.contentWindow.location.hash = '#schedule';
+            } else if (state.loader.afterAction === 'welcome') {
+              iframe.contentWindow.location.hash = '#about';
+            }
+          } catch (e) {}
+        }, 450);
+      }, 1050);
+    }
+
+    // Extra Pages & Modules
+    function updateModules() {
+      state.modules.partners = document.getElementById('modPartners').checked;
+      state.modules.partnersNote = document.getElementById('modPartnersNote').value;
+      state.modules.miles = document.getElementById('modMiles').checked;
+      state.modules.milesName = document.getElementById('modMilesName').value;
+      state.modules.milesPerks = document.getElementById('modMilesPerks').value;
+      state.modules.timetable = document.getElementById('modTimetable').checked;
+      state.modules.news = document.getElementById('modNews').checked;
+      state.modules.newsHeadline = document.getElementById('modNewsHeadline').value;
+      state.modules.alliance = document.getElementById('modAlliance').checked;
+      state.modules.allianceName = document.getElementById('modAllianceName').value;
+      saveState();
+    }
+
+    function addCustomModuleOption(e) {
+      e.preventDefault();
+      const val = document.getElementById('customOptionInput').value.trim();
+      if (!val) return;
+      if (!Array.isArray(state.modules.customOptions)) state.modules.customOptions = [];
+      state.modules.customOptions.push(val);
+      document.getElementById('customOptionInput').value = '';
+      renderCustomOptionsList();
+      saveState('Added custom option');
+    }
+
+    function removeCustomModuleOption(idx) {
+      state.modules.customOptions.splice(idx, 1);
+      renderCustomOptionsList();
+      saveState('Removed option');
+    }
+
+    function syncModulesUI() {
+      const modPartners = document.getElementById('modPartners');
+      const modPartnersNote = document.getElementById('modPartnersNote');
+      const modMiles = document.getElementById('modMiles');
+      const modMilesName = document.getElementById('modMilesName');
+      const modMilesPerks = document.getElementById('modMilesPerks');
+      const modTimetable = document.getElementById('modTimetable');
+      const modNews = document.getElementById('modNews');
+      const modNewsHeadline = document.getElementById('modNewsHeadline');
+      const modAlliance = document.getElementById('modAlliance');
+      const modAllianceName = document.getElementById('modAllianceName');
+
+      if (modPartners) modPartners.checked = !!state.modules.partners;
+      if (modPartnersNote) modPartnersNote.value = state.modules.partnersNote || '';
+      if (modMiles) modMiles.checked = !!state.modules.miles;
+      if (modMilesName) modMilesName.value = state.modules.milesName || '';
+      if (modMilesPerks) modMilesPerks.value = state.modules.milesPerks || '';
+      if (modTimetable) modTimetable.checked = !!state.modules.timetable;
+      if (modNews) modNews.checked = !!state.modules.news;
+      if (modNewsHeadline) modNewsHeadline.value = state.modules.newsHeadline || '';
+      if (modAlliance) modAlliance.checked = !!state.modules.alliance;
+      if (modAllianceName) modAllianceName.value = state.modules.allianceName || '';
+
+      renderCustomOptionsList();
+    }
+
+    function renderCustomOptionsList() {
+      const container = document.getElementById('customOptionsList');
+      if (!container) return;
+      const opts = Array.isArray(state.modules.customOptions) ? state.modules.customOptions : [];
+      if (!opts.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = opts.map((opt, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-200/80 text-zinc-800 text-[11px] font-semibold">
+          ${escapeHtml(opt)}
+          <button type="button" onclick="removeCustomModuleOption(${idx})" class="text-zinc-500 hover:text-rose-600 font-bold cursor-pointer" title="Remove">×</button>
+        </span>
+      `).join('');
+    }
+
+    // Fleet CRUD + Aircraft Photo Upload
+    function handleFleetPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Choose an aircraft photo under 2.5 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingFleetPhoto = e.target.result;
+        const label = document.getElementById('fleetPhotoName');
+        if (label) label.textContent = file.name;
+        showToast('Aircraft photo attached');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addFleet(e) {
+      e.preventDefault();
+      state.fleet.push({
+        id: Date.now(),
+        model: document.getElementById('fleetModel').value.trim(),
+        meta: document.getElementById('fleetMeta').value.trim(),
+        notes: document.getElementById('fleetNotes').value.trim(),
+        photo: pendingFleetPhoto
+      });
+      pendingFleetPhoto = '';
+      const inp = document.getElementById('fleetPhotoInput');
+      if (inp) inp.value = '';
+      const label = document.getElementById('fleetPhotoName');
+      if (label) label.textContent = 'Optional photo';
+      e.target.reset();
+      renderFleetList();
+      saveState('Aircraft added');
+    }
+
+    function deleteFleet(id) {
+      state.fleet = state.fleet.filter(f => f.id !== id);
+      renderFleetList();
+      saveState('Aircraft removed');
+    }
+
+    function renderFleetList() {
+      const el = document.getElementById('fleetList');
+      if (!state.fleet.length) {
+        el.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">No aircraft in fleet yet.</p>`;
+        return;
+      }
+      el.innerHTML = state.fleet.map(f => `
+        <div class="flex items-center justify-between gap-3 p-3 bg-white rounded-xl border border-zinc-200">
+          <div class="flex items-center gap-3 min-w-0">
+            ${f.photo ? `<img src="${f.photo}" alt="${escapeHtml(f.model)}" class="w-14 h-10 rounded-lg object-cover border border-zinc-200 shrink-0" />` : ''}
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-zinc-900 truncate">${escapeHtml(f.model)}</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(f.meta)}${f.notes ? ' • ' + escapeHtml(f.notes) : ''}</div>
+            </div>
+          </div>
+          <button onclick="deleteFleet(${f.id})" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer shrink-0" title="Delete">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Destinations CRUD
+    function addDestination(e) {
+      e.preventDefault();
+      state.destinations.push({
+        id: Date.now(),
+        code: document.getElementById('destCode').value.trim().toUpperCase(),
+        city: document.getElementById('destCity').value.trim(),
+        country: document.getElementById('destCountry').value.trim()
+      });
+      e.target.reset();
+      renderDestinationsList();
+      saveState('Destination added');
+    }
+
+    function deleteDestination(id) {
+      state.destinations = state.destinations.filter(d => d.id !== id);
+      renderDestinationsList();
+      saveState('Destination removed');
+    }
+
+    function renderDestinationsList() {
+      const el = document.getElementById('destinationsList');
+      if (!state.destinations.length) {
+        el.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">No destinations added yet.</p>`;
+        return;
+      }
+      el.innerHTML = state.destinations.map(d => `
+        <div class="flex items-center justify-between p-3 bg-white rounded-xl border border-zinc-200">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-8 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-800 font-bold text-xs flex items-center justify-center">${escapeHtml(d.code)}</span>
+            <div>
+              <div class="text-xs font-semibold text-zinc-900">${escapeHtml(d.city)}</div>
+              <div class="text-[11px] text-zinc-500">${escapeHtml(d.country)}</div>
+            </div>
+          </div>
+          <button onclick="deleteDestination(${d.id})" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Delete">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Flights CRUD
+    function setFlightType(type) {
+      currentFlightType = type;
+      const isCode = type === 'codeshare';
+      document.getElementById('codeshareFields').classList.toggle('hidden', !isCode);
+      document.getElementById('lblFlightNumber').textContent = isCode ? 'Marketing Flight #' : 'Flight Number';
+      document.getElementById('flightOpAirline').required = isCode;
+      document.getElementById('flightOpNumber').required = isCode;
+
+      document.getElementById('btnFlightRegular').className = !isCode
+        ? 'py-1.5 rounded-md text-xs font-semibold bg-white text-zinc-900 shadow-sm transition cursor-pointer'
+        : 'py-1.5 rounded-md text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition cursor-pointer';
+      document.getElementById('btnFlightCodeshare').className = isCode
+        ? 'py-1.5 rounded-md text-xs font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer'
+        : 'py-1.5 rounded-md text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition cursor-pointer';
+    }
+
+    function renderDayToggles() {
+      document.getElementById('dayToggles').innerHTML = ALL_DAYS.map(day => {
+        const active = selectedDays.includes(day);
+        return `<button type="button" onclick="toggleDay('${day}')" class="py-1.5 rounded-md text-[10px] font-bold border transition cursor-pointer ${
+          active ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-200 hover:border-zinc-400'
+        }">${day}</button>`;
+      }).join('');
+    }
+
+    function toggleDay(day) {
+      if (selectedDays.includes(day)) {
+        if (selectedDays.length > 1) selectedDays = selectedDays.filter(d => d !== day);
+      } else {
+        selectedDays.push(day);
+        selectedDays.sort((a, b) => ALL_DAYS.indexOf(a) - ALL_DAYS.indexOf(b));
+      }
+      renderDayToggles();
+    }
+
+    function selectDaily() {
+      selectedDays = [...ALL_DAYS];
+      renderDayToggles();
+    }
+
+    function handleFlightPlanePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Choose a plane photo under 2.5 MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingFlightPlanePhoto = e.target.result;
+        const label = document.getElementById('flightPlanePhotoName');
+        if (label) label.textContent = file.name;
+        showToast('Plane photo added to booking info');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addFlight(e) {
+      e.preventDefault();
+      state.flights.push({
+        id: Date.now(),
+        type: currentFlightType,
+        number: document.getElementById('flightNumber').value.trim().toUpperCase(),
+        origin: document.getElementById('flightOrigin').value.trim().toUpperCase(),
+        dest: document.getElementById('flightDest').value.trim().toUpperCase(),
+        aircraft: document.getElementById('flightAircraft').value.trim(),
+        days: [...selectedDays],
+        opAirline: currentFlightType === 'codeshare' ? document.getElementById('flightOpAirline').value.trim() : '',
+        opNumber: currentFlightType === 'codeshare' ? document.getElementById('flightOpNumber').value.trim().toUpperCase() : '',
+        planePhoto: pendingFlightPlanePhoto
+      });
+      pendingFlightPlanePhoto = '';
+      const inp = document.getElementById('flightPlanePhotoInput');
+      if (inp) inp.value = '';
+      const label = document.getElementById('flightPlanePhotoName');
+      if (label) label.textContent = 'Optional';
+      e.target.reset();
+      selectedDays = ['Mon', 'Wed', 'Fri'];
+      renderDayToggles();
+      renderFlightsList();
+      saveState('Flight added');
+    }
+
+    function deleteFlight(id) {
+      state.flights = state.flights.filter(f => f.id !== id);
+      renderFlightsList();
+      saveState('Flight removed');
+    }
+
+    function renderFlightsList() {
+      const el = document.getElementById('flightsList');
+      if (!state.flights.length) {
+        el.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200">No flights scheduled yet.</p>`;
+        return;
+      }
+      el.innerHTML = state.flights.map(f => {
+        const isCode = f.type === 'codeshare';
+        const freq = f.days.length === 7 ? 'Daily' : `${f.days.length}× weekly`;
+        return `
+          <div class="p-3 bg-white rounded-xl border ${isCode ? 'border-indigo-200' : 'border-zinc-200'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                ${f.planePhoto ? `<img src="${f.planePhoto}" alt="${escapeHtml(f.aircraft)}" class="w-14 h-10 rounded-lg object-cover border border-zinc-200 shrink-0 mt-0.5" />` : ''}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-zinc-900">${escapeHtml(f.number)}</span>
+                    <span class="text-[11px] font-semibold bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded">${escapeHtml(f.origin)} → ${escapeHtml(f.dest)}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${isCode ? 'bg-indigo-100 text-indigo-700' : 'bg-zinc-100 text-zinc-600'}">${isCode ? 'Codeshare' : freq}</span>
+                  </div>
+                  <div class="text-[11px] text-zinc-500 mt-1">
+                    ${escapeHtml(f.aircraft)}${isCode ? ` • Op. by <strong class="text-zinc-700">${escapeHtml(f.opAirline)} (${escapeHtml(f.opNumber)})</strong>` : ''}
+                  </div>
+                </div>
+              </div>
+              <button onclick="deleteFlight(${f.id})" class="p-1 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer shrink-0" title="Delete">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${ALL_DAYS.map(d => `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${f.days.includes(d) ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-400'}">${d}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Built-In Aviweb AI Assistant (Smart Commands + Guidance)
+    function toggleAiDrawer() {
+      document.getElementById('aiDrawer').classList.toggle('hidden');
+    }
+
+    function appendAiMessage(sender, text) {
+      const box = document.getElementById('aiChatMessages');
+      const isUser = sender === 'user';
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'p-2.5 rounded-xl bg-zinc-900 text-white ml-6 leading-relaxed'
+        : 'p-3 rounded-xl bg-zinc-100 text-zinc-800 mr-2 leading-relaxed border border-zinc-200/70';
+      div.innerHTML = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function runAiQuickPrompt(prompt) {
+      document.getElementById('aiPromptInput').value = prompt;
+      processAiCommand(prompt);
+      document.getElementById('aiPromptInput').value = '';
+    }
+
+    function handleAiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiPromptInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      processAiCommand(q);
+    }
+
+    function processAiCommand(q) {
+      appendAiMessage('user', escapeHtml(q));
+      const lower = q.toLowerCase();
+      const actionsTaken = [];
+
+      // Check for hex color in prompt
+      const hexMatch = q.match(/#?[0-9A-Fa-f]{6}\b/);
+      if (hexMatch && (lower.includes('color') || lower.includes('logo') || lower.includes('theme'))) {
+        const norm = normalizeHex(hexMatch[0]);
+        if (norm) {
+          if (!state.profile.customColors.includes(norm)) state.profile.customColors.push(norm);
+          setAccentColor(norm);
+          renderCustomLogoSwatches();
+          actionsTaken.push(`Applied logo color <strong>${norm}</strong> and saved it to your swatches.`);
+        }
+      }
+
+      if (lower.includes('logo only') || lower.includes('logo-only') || lower.includes('hide text')) {
+        state.profile.logoOnly = true;
+        document.getElementById('toggleLogoOnly').checked = true;
+        saveState();
+        actionsTaken.push('Enabled <strong>Logo-only navbar mode</strong> so your logo appears cleanly without duplicate title text beside it.');
+      }
+
+      if (lower.includes('tail') || lower.includes('partner') || lower.includes('alaska')) {
+        state.modules.partners = true;
+        syncModulesUI();
+        switchTab('tails');
+        saveState();
+        actionsTaken.push('Opened <strong>Tails</strong> and enabled the <strong>Partnership</strong> section so you can add Alaska-style partner airline tail fins.');
+      }
+
+      if (lower.includes('cabin') || lower.includes('seat') || lower.includes('a320') || lower.includes('3-3')) {
+        const exists = state.cabinMaps.some(c => c.aircraft.toLowerCase().includes('a320'));
+        if (!exists && (lower.includes('a320') || lower.includes('3-3'))) {
+          state.cabinMaps.push({
+            id: Date.now(),
+            aircraft: 'Airbus A320neo',
+            config: '3-3',
+            firstRows: 2,
+            econRows: 10,
+            exitRow: 7,
+            notes: 'Mainline 3-3 cabin • USB-C & overhead bins'
+          });
+          renderCabinMapsList();
+          saveState();
+        }
+        switchTab('cabins');
+        actionsTaken.push('Opened <strong>Cabins</strong> and updated your interactive seat map.');
+      }
+
+      if (lower.includes('mile') || lower.includes('loyalty') || lower.includes('point')) {
+        state.modules.miles = true;
+        syncModulesUI();
+        switchTab('modules');
+        saveState();
+        actionsTaken.push('Enabled the <strong>Loyalty / Miles Program</strong> module and opened <strong>Pages+</strong>.');
+      }
+
+      if (lower.includes('load') || lower.includes('splash')) {
+        state.loader.enabled = true;
+        updateLoaderUI();
+        switchTab('loader');
+        saveState();
+        actionsTaken.push('Opened <strong>Loader</strong> and enabled your custom loading screen.');
+      }
+
+      if (lower.includes('picture') || lower.includes('image') || lower.includes('reference') || lower.includes('template') || lower.includes('100')) {
+        generateDesignFromReference();
+        actionsTaken.push(`You can also browse all <strong>${AIRLINE_TEMPLATES.length} templates</strong> in the <strong>Design</strong> tab or attach any design picture above for a free custom theme.`);
+      }
+
+      if (!actionsTaken.length) {
+        actionsTaken.push(
+          `I can configure features directly or guide you! Try saying: <em>"Set logo-only mode"</em>, <em>"Add logo color #0EA5E9"</em>, <em>"Add an A320 3-3 cabin map"</em>, <em>"Enable loyalty miles"</em>, or <em>"Configure loading screen"</em>.`
+        );
+      }
+
+      setTimeout(() => {
+        appendAiMessage('ai', actionsTaken.join(' '));
+      }, 150);
+    }
+
+    // Standalone HTML Generator with Logo-Only mode, Tails, Cabin Maps, Loading Screen & Extra Pages
+    function generateSiteHTML() {
+      const { name, iata, tagline, color, secondaryColor, template, logo, logoOnly, about } = state.profile;
+      const isHeritage = template === 'heritage';
+      const isRegional = template === 'regional';
+      const headingFont = isHeritage ? `'Playfair Display', Georgia, serif` : `'Inter', system-ui, sans-serif`;
+
+      let brandSlotHtml = '';
+      if (logo && logoOnly) {
+        brandSlotHtml = `<img src="${logo}" alt="${escapeHtml(name)}" style="height:40px; width:auto; max-width:150px; object-fit:contain;" />`;
+      } else if (logo && !logoOnly) {
+        brandSlotHtml = `
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${logo}" alt="${escapeHtml(name)}" style="height:36px; width:auto; max-width:120px; object-fit:contain; border-radius:8px; background:#fff; padding:3px;" />
+            <span style="font-family:${headingFont}; font-weight:800; font-size:17px; letter-spacing:-0.02em;">${escapeHtml(name)}</span>
+          </div>`;
+      } else {
+        brandSlotHtml = `
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="height:36px; min-width:44px; padding:0 10px; border-radius:9px; background:${isHeritage || isRegional ? 'rgba(255,255,255,0.16)' : color}; color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; letter-spacing:0.06em;">${escapeHtml(iata)}</div>
+            <span style="font-family:${headingFont}; font-weight:800; font-size:17px; letter-spacing:-0.02em;">${escapeHtml(name)}</span>
+          </div>`;
+      }
+
+      const featuredFlight = state.flights[0];
+      const floatingRouteCard = featuredFlight ? `
+        <div style="background:#fff; color:#0f172a; border-radius:16px; padding:20px; box-shadow:0 20px 40px -15px rgba(15,23,42,0.18); border:1px solid #e2e8f0; min-width:260px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:${color}; margin-bottom:6px;">Featured Route</div>
+          <div style="font-size:22px; font-weight:800; letter-spacing:-0.02em;">${escapeHtml(featuredFlight.origin)} → ${escapeHtml(featuredFlight.dest)}</div>
+          <div style="font-size:13px; color:#64748b; margin-top:2px;">${escapeHtml(featuredFlight.number)} • ${escapeHtml(featuredFlight.aircraft)}</div>
+          <div style="display:flex; gap:4px; margin-top:12px; flex-wrap:wrap;">
+            ${ALL_DAYS.map(d => `<span style="font-size:10px; font-weight:700; padding:3px 6px; border-radius:5px; ${featuredFlight.days.includes(d) ? `background:${color}; color:#fff;` : 'background:#f1f5f9; color:#94a3b8;'}">${d}</span>`).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      let headerHTML = '';
+      if (isHeritage) {
+        headerHTML = `
+          <header style="background:${secondaryColor || '#0f172a'}; color:#fff; border-bottom:3px solid ${color};">
+            <div class="container">
+              <nav style="display:flex; align-items:center; justify-content:space-between; padding:20px 0; border-bottom:1px solid rgba(255,255,255,0.12);">
+                ${brandSlotHtml}
+                <div class="nav-links"><a href="#schedule">Schedule</a><a href="#fleet">Fleet</a><a href="#cabins">Cabins</a><a href="#partners">Partners</a></div>
+              </nav>
+              <div style="padding:64px 0 60px; text-align:center; max-width:680px; margin:0 auto;">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.18em; color:${color}; font-weight:700; margin-bottom:12px;">Flag Carrier • ${escapeHtml(iata)}</div>
+                <h1 style="font-family:${headingFont}; font-size:clamp(34px,5vw,50px); font-weight:700; line-height:1.1; margin-bottom:14px;">${escapeHtml(name)}</h1>
+                <p style="font-size:17px; color:#cbd5e1; margin-bottom:26px;">${escapeHtml(tagline)}</p>
+                <a href="#schedule" style="display:inline-block; background:${color}; color:#fff; padding:12px 26px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none;">Explore Flight Schedule</a>
+              </div>
+            </div>
+          </header>`;
+      } else if (isRegional) {
+        headerHTML = `
+          <header style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); background:${secondaryColor || '#0f172a'}; color:#fff;">
+            <div style="background:${color}; padding:28px 36px 46px; display:flex; flex-direction:column; justify-content:space-between; gap:32px;">
+              ${brandSlotHtml}
+              <div>
+                <h1 style="font-size:clamp(30px,4.5vw,44px); font-weight:800; line-height:1.08; letter-spacing:-0.03em; margin-bottom:12px;">${escapeHtml(name)}</h1>
+                <p style="font-size:16px; opacity:0.94; margin-bottom:20px;">${escapeHtml(tagline)}</p>
+                <a href="#schedule" style="display:inline-block; background:#0f172a; color:#fff; padding:11px 22px; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none;">View Routes →</a>
+              </div>
+            </div>
+            <div style="padding:36px; display:flex; align-items:center; justify-content:center;">
+              ${floatingRouteCard || `<div style="font-size:48px; opacity:0.25;">✈️</div>`}
+            </div>
+          </header>`;
+      } else {
+        headerHTML = `
+          <header style="background:linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); border-bottom:1px solid #e2e8f0;">
+            <div class="container">
+              <nav style="display:flex; align-items:center; justify-content:space-between; padding:18px 0;">
+                ${brandSlotHtml}
+                <div class="nav-links" style="color:#475569;"><a href="#schedule">Schedule</a><a href="#fleet">Fleet</a><a href="#cabins">Cabins</a><a href="#partners">Partners</a></div>
+              </nav>
+              <div style="padding:46px 0 54px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:32px;">
+                <div style="max-width:500px; flex:1; min-width:260px;">
+                  <span style="display:inline-block; font-size:11px; font-weight:700; color:${color}; background:${color}14; padding:4px 10px; border-radius:99px; margin-bottom:12px;">Virtual Airline • ${escapeHtml(iata)}</span>
+                  <h1 style="font-size:clamp(32px,4.5vw,46px); font-weight:800; color:#0f172a; line-height:1.1; letter-spacing:-0.03em; margin-bottom:12px;">${escapeHtml(name)}</h1>
+                  <p style="font-size:16px; color:#475569; margin-bottom:22px;">${escapeHtml(tagline)}</p>
+                  <a href="#schedule" style="display:inline-block; background:${color}; color:#fff; padding:11px 22px; border-radius:10px; font-size:14px; font-weight:600; text-decoration:none; box-shadow:0 4px 12px ${color}40;">View Flight Schedule</a>
+                </div>
+                ${floatingRouteCard}
+              </div>
+            </div>
+          </header>`;
+      }
+
+      const fleetCards = state.fleet.map(f => `
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden;">
+          ${f.photo ? `<img src="${f.photo}" alt="${escapeHtml(f.model)}" style="width:100%; height:132px; object-fit:cover; display:block;" />` : ''}
+          <div style="padding:16px;">
+            <div style="font-weight:700; font-size:15px; color:#0f172a;">${escapeHtml(f.model)}</div>
+            <div style="font-size:13px; color:#64748b; margin-top:4px;">${escapeHtml(f.meta)}${f.notes ? ' • ' + escapeHtml(f.notes) : ''}</div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#64748b;">No aircraft listed.</p>';
+
+      const destCards = state.destinations.map(d => `
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:12px;">
+          <span style="background:${color}15; color:${color}; font-weight:800; font-size:13px; width:46px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;">${escapeHtml(d.code)}</span>
+          <div>
+            <div style="font-weight:700; font-size:14px; color:#0f172a;">${escapeHtml(d.city)}</div>
+            <div style="font-size:12px; color:#64748b;">${escapeHtml(d.country)}</div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#64748b;">No destinations listed.</p>';
+
+      const flightRows = state.flights.map(f => {
+        const isCode = f.type === 'codeshare';
+        const freq = f.days.length === 7 ? 'Daily' : `${f.days.length}× weekly`;
+        return `
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:14px 12px; white-space:nowrap;">
+              <div style="font-weight:800; font-size:14px; color:#0f172a;">${escapeHtml(f.number)}</div>
+              <span style="display:inline-block; margin-top:3px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; ${isCode ? 'background:#e0e7ff; color:#3730a3;' : `background:${color}14; color:${color};`}">${isCode ? 'Codeshare' : 'Regular'}</span>
+            </td>
+            <td style="padding:14px 12px; white-space:nowrap;">
+              <div style="font-weight:700; font-size:14px; color:#0f172a;">${escapeHtml(f.origin)} → ${escapeHtml(f.dest)}</div>
+              <div style="font-size:12px; color:#64748b;">${freq}</div>
+            </td>
+            <td style="padding:14px 12px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${f.planePhoto ? `<img src="${f.planePhoto}" alt="${escapeHtml(f.aircraft)}" style="width:54px; height:38px; border-radius:8px; object-fit:cover; border:1px solid #e2e8f0; flex-shrink:0;" />` : ''}
+                <div>
+                  <div style="font-size:13px; font-weight:600; color:#0f172a;">${escapeHtml(f.aircraft)}</div>
+                  ${isCode ? `<div style="font-size:11px; color:#64748b; margin-top:2px;">Op. by ${escapeHtml(f.opAirline)} (${escapeHtml(f.opNumber)})</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td style="padding:14px 12px;">
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                ${ALL_DAYS.map(d => `<span style="font-size:10px; font-weight:700; padding:3px 6px; border-radius:5px; ${f.days.includes(d) ? `background:${color}; color:#fff;` : 'background:#f1f5f9; color:#94a3b8;'}">${d}</span>`).join('')}
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="4" style="padding:20px; text-align:center; color:#64748b;">No flights scheduled.</td></tr>`;
+
+      const cabinsSection = state.cabinMaps.length ? `
+        <section id="cabins" class="alt">
+          <div class="container">
+            <h2>Cabin Seat Maps</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px;">
+              ${state.cabinMaps.map(c => `
+                <div style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px;">
+                  <div style="font-weight:700; font-size:15px; color:#0f172a;">${escapeHtml(c.aircraft)} (${escapeHtml(c.config)})</div>
+                  <div style="font-size:12px; color:#64748b; margin-bottom:12px;">${c.firstRows} First/Bus • ${c.econRows} Economy${c.notes ? ' • ' + escapeHtml(c.notes) : ''}</div>
+                  ${buildCabinSeatMapHtml(c, color)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>` : '';
+
+      const partnerTailsHtml = [
+        `<div style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px;">
+          ${renderTailSvg(state.tails.ownColor, state.tails.ownStripe, state.tails.ownLabel, 'w-10 h-12', state.tails.ownImage)}
+          <div><div style="font-weight:700; font-size:13px;">${escapeHtml(name)}</div><div style="font-size:11px; color:#64748b;">Primary Airline Tail</div></div>
+        </div>`,
+        ...(state.tails.partners || []).map(p => `
+          <div style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px;">
+            ${renderTailSvg(p.color, p.stripe, p.code, 'w-10 h-12', p.image)}
+            <div><div style="font-weight:700; font-size:13px;">${escapeHtml(p.name)}</div><div style="font-size:11px; color:#64748b;">Partner Tail (${escapeHtml(p.code)})</div></div>
+          </div>
+        `)
+      ].join('');
+
+      const partnersSection = state.modules.partners ? `
+        <section id="partners">
+          <div class="container">
+            <h2>Airline Partners & Tail Fins</h2>
+            <p style="color:#475569; margin-bottom:16px; font-size:14px;">${escapeHtml(state.modules.partnersNote || 'Fly together with our partner airlines.')}</p>
+            <div class="grid">${partnerTailsHtml}</div>
+          </div>
+        </section>` : '';
+
+      const milesSection = state.modules.miles ? `
+        <section id="miles" class="alt">
+          <div class="container">
+            <h2>${escapeHtml(state.modules.milesName || 'Loyalty Miles Program')}</h2>
+            <p style="color:#475569; font-size:14px;">${escapeHtml(state.modules.milesPerks || 'Earn miles on every scheduled flight and codeshare route.')}</p>
+          </div>
+        </section>` : '';
+
+      const newsAllianceBanner = (state.modules.news || state.modules.alliance || (state.modules.customOptions && state.modules.customOptions.length)) ? `
+        <section id="extras">
+          <div class="container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
+            ${state.modules.news ? `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px;"><div style="font-size:10px; font-weight:800; text-transform:uppercase; color:${color};">News</div><div style="font-weight:700; font-size:14px; margin-top:4px;">${escapeHtml(state.modules.newsHeadline || 'Latest airline updates')}</div></div>` : ''}
+            ${state.modules.alliance ? `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px;"><div style="font-size:10px; font-weight:800; text-transform:uppercase; color:${color};">Alliance</div><div style="font-weight:700; font-size:14px; margin-top:4px;">Member of ${escapeHtml(state.modules.allianceName || 'Global Sky Alliance')}</div></div>` : ''}
+            ${(state.modules.customOptions || []).map(opt => `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px;"><div style="font-size:10px; font-weight:800; text-transform:uppercase; color:${color};">Feature</div><div style="font-weight:700; font-size:14px; margin-top:4px;">${escapeHtml(opt)}</div></div>`).join('')}
+          </div>
+        </section>` : '';
+
+      const splashSrc = state.loader.logo || logo;
+      const loaderBlock = state.loader.enabled ? `
+        <div id="aviwebPreloader" style="position:fixed; inset:0; z-index:9999; background:${secondaryColor || '#0f172a'}; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; transition:opacity 0.45s ease, transform 0.45s ease;">
+          ${splashSrc
+            ? `<img src="${splashSrc}" alt="${escapeHtml(name)}" style="height:56px; max-width:180px; object-fit:contain; background:#fff; padding:8px; border-radius:12px; margin-bottom:16px;" />`
+            : `<div style="width:52px; height:52px; border-radius:12px; background:${color}; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; margin-bottom:14px;">${escapeHtml(iata)}</div>`
+          }
+          <div style="font-size:15px; font-weight:600; margin-bottom:12px;">${escapeHtml(state.loader.text || 'Loading ' + name + '...')}</div>
+          <div style="width:200px; height:6px; background:rgba(255,255,255,0.16); border-radius:99px; overflow:hidden;">
+            <div id="aviwebLoadBar" style="height:100%; width:25%; background:${color}; transition:width 0.5s ease;"></div>
+          </div>
+        </div>
+        <script>
+          window.addEventListener('DOMContentLoaded', function() {
+            var bar = document.getElementById('aviwebLoadBar');
+            var pre = document.getElementById('aviwebPreloader');
+            setTimeout(function(){ if(bar) bar.style.width = '100%'; }, 150);
+            setTimeout(function(){
+              if(pre) {
+                ${state.loader.style === 'slide' ? "pre.style.transform = 'translateY(-100%)';" : "pre.style.opacity = '0';"}
+                setTimeout(function(){ pre.style.display = 'none'; }, 480);
+              }
+              ${state.loader.afterAction === 'schedule' ? "location.hash = '#schedule';" : (state.loader.afterAction === 'welcome' ? "location.hash = '#about';" : '')}
+            }, 650);
+          });
+        <\/script>` : '';
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(name)} (${escapeHtml(iata)})</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',system-ui,sans-serif; color:#0f172a; background:#ffffff; line-height:1.5; }
+    .container { max-width:980px; margin:0 auto; padding:0 24px; }
+    .nav-links { display:flex; gap:18px; font-size:13px; font-weight:600; }
+    .nav-links a { color:inherit; text-decoration:none; opacity:0.85; }
+    .nav-links a:hover { opacity:1; }
+    section { padding:46px 0; }
+    section.alt { background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; }
+    h2 { font-family:${headingFont}; font-size:24px; font-weight:700; margin-bottom:16px; letter-spacing:-0.01em; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+    .table-wrap { background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; text-align:left; }
+    th { padding:12px; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:#64748b; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+    footer { padding:28px 24px; text-align:center; font-size:12px; color:#64748b; border-top:1px solid #e2e8f0; }
+    @media (max-width:600px) { .nav-links { display:none; } }
+  </style>
 </head>
 <body>
-<main>
-  <div class="top"><div class="brand">✈ Aero<span>Builder</span></div><div class="pill">INTERACTIVE PROTOTYPE</div></div>
-  <h1>Route frequency manager</h1>
-  <p class="sub">Manage scheduled flights and import a whole list at once.</p>
-
-  <section class="card">
-    <div class="muted">CURRENT ROUTE</div>
-    <div class="route"><span class="airport">LAX</span><span class="arrow">⇄</span><span class="airport">SEA</span><span class="pill" id="countPill">0 frequencies</span></div>
-    <p class="muted">Los Angeles International Airport → Seattle–Tacoma International Airport</p>
+  ${loaderBlock}
+  ${headerHTML}
+  <section id="about">
+    <div class="container">
+      <h2>About ${escapeHtml(name)}</h2>
+      <p style="color:#475569; max-width:720px; font-size:15px;">${escapeHtml(about)}</p>
+    </div>
   </section>
-
-  <section class="card">
-    <div class="tabs">
-      <button class="tab active" id="manualTab" onclick="showTab('manual')">＋ Add frequency</button>
-      <button class="tab" id="bulkTab" onclick="showTab('bulk')">▤ Bulk import</button>
-    </div>
-    <div id="manualPanel">
-      <h2 style="margin:4px 0">Add a frequency</h2>
-      <div class="grid">
-        <div><label>Flight number</label><input id="flight" placeholder="MX100"></div>
-        <div><label>Aircraft</label><input id="aircraft" placeholder="Boeing 737-900ER"></div>
-        <div><label>Departure (local)</label><input id="dep" type="time" value="08:00"></div>
-        <div><label>Arrival (local)</label><input id="arr" type="time" value="10:30"></div>
-        <div class="full"><label>Operating days</label><select id="days"><option>Daily</option><option>Monday–Friday</option><option>Weekends</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
-      </div>
-      <div class="actions"><button class="primary" onclick="addManual()">Add frequency</button></div>
-    </div>
-
-    <div id="bulkPanel" class="hidden">
-      <h2 style="margin:4px 0">Have a massive list? Add it here!</h2>
-      <div class="hint"><strong>Paste your schedule below</strong><p>Use one flight per line. Separate fields with commas, tabs, or |. Format: flight number | aircraft | departure | arrival | operating days.</p></div>
-      <label>Flight list</label>
-      <textarea id="bulkText" rows="7" spellcheck="false">MX100 | Boeing 737-900ER | 08:00 | 10:30 | Daily
-MX102 | Boeing 777-300ER | 12:00 | 14:30 | Daily
-MX104 | Boeing 737-800 | 16:00 | 18:30 | Daily</textarea>
-      <div class="actions"><button class="primary" onclick="previewBulk()">Preview import</button><button class="secondary" onclick="document.getElementById('bulkText').value=''">Clear</button></div>
-      <div id="previewWrap" class="hidden">
-        <h3>Import preview</h3><p class="small" id="previewSummary"></p>
-        <div style="overflow-x:auto"><table><thead><tr><th>Flight</th><th>Aircraft</th><th>Dep.</th><th>Arr.</th><th>Days</th><th>Check</th></tr></thead><tbody id="previewRows"></tbody></table></div>
-        <div class="actions"><button class="primary" id="confirmBtn" onclick="confirmBulk()">Import valid flights</button></div>
+  <section id="schedule" class="alt">
+    <div class="container">
+      <h2>Flight Schedule</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flight</th><th>Route</th><th>Aircraft</th><th>Operating Days</th></tr></thead>
+          <tbody>${flightRows}</tbody>
+        </table>
       </div>
     </div>
   </section>
-
-  <section class="card">
-    <h2 style="margin:0">Scheduled frequencies</h2>
-    <p class="muted">Flights currently saved for this route.</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Flight</th><th>Aircraft</th><th>Departure</th><th>Arrival</th><th>Days</th><th></th></tr></thead><tbody id="flightRows"></tbody></table></div>
-    <div class="empty" id="emptyState">No frequencies added yet. Add one manually or import a list.</div>
+  <section id="fleet">
+    <div class="container">
+      <h2>Our Fleet</h2>
+      <div class="grid">${fleetCards}</div>
+    </div>
   </section>
-  <p class="small">Prototype only: data stays in this browser tab and is not saved to an account or database.</p>
-</main>
-<script>
-let flights=[];
-let pending=[];
-function showTab(which){
-  const manual=which==='manual';
-  document.getElementById('manualPanel').classList.toggle('hidden',!manual);
-  document.getElementById('bulkPanel').classList.toggle('hidden',manual);
-  document.getElementById('manualTab').classList.toggle('active',manual);
-  document.getElementById('bulkTab').classList.toggle('active',!manual);
-}
-function validTime(t){return /^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
-function duplicate(number, list=flights){return list.some(f=>f.number.toLowerCase()===number.toLowerCase())}
-function addManual(){
-  const f={number:document.getElementById('flight').value.trim(),aircraft:document.getElementById('aircraft').value.trim(),dep:document.getElementById('dep').value,arr:document.getElementById('arr').value,days:document.getElementById('days').value};
-  if(!f.number||!f.aircraft||!validTime(f.dep)||!validTime(f.arr)){alert('Please enter a flight number, aircraft, and valid departure and arrival times.');return}
-  if(duplicate(f.number)){alert('That flight number is already in this route.');return}
-  flights.push(f);render();document.getElementById('flight').value='';document.getElementById('aircraft').value='';
-}
-function parseLine(line){
-  const parts=line.split(/\s*[|,\t]\s*/).map(x=>x.trim()).filter((x,i,a)=>!(x===''&&i===a.length-1));
-  if(parts.length<5)return {error:'Expected 5 fields'};
-  const [number,aircraft,dep,arr,days]=parts;
-  if(!number||!aircraft||!validTime(dep)||!validTime(arr)||!days)return {error:'Missing or invalid field'};
-  if(duplicate(number)||pending.slice(0,pending.indexOf(result)).some(x=>x.number.toLowerCase()===number.toLowerCase())){}
-  return {number,aircraft,dep,arr,days};
-}
-function previewBulk(){
-  const lines=document.getElementById('bulkText').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  pending=[];let seen=new Set(flights.map(f=>f.number.toLowerCase()));
-  lines.forEach(line=>{
-    const p=line.split(/\s*[|,\t]\s*/).map(x=>x.trim());
-    let item,reason='';
-    if(p.length!==5)reason='Expected 5 fields';
-    else if(!p[0]||!p[1]||!validTime(p[2])||!validTime(p[3])||!p[4])reason='Missing or invalid field';
-    else if(seen.has(p[0].toLowerCase()))reason='Duplicate flight number';
-    else {item={number:p[0],aircraft:p[1],dep:p[2],arr:p[3],days:p[4]};seen.add(p[0].toLowerCase())}
-    pending.push({item,reason,line});
-  });
-  const valid=pending.filter(x=>x.item).length,invalid=pending.length-valid;
-  document.getElementById('previewSummary').textContent=`${valid} valid flight(s) ready to import · ${invalid} row(s) need attention.`;
-  document.getElementById('previewRows').innerHTML=pending.map(x=>`<tr><td>${esc(x.item?.number||'—')}</td><td>${esc(x.item?.aircraft||'—')}</td><td>${esc(x.item?.dep||'—')}</td><td>${esc(x.item?.arr||'—')}</td><td>${esc(x.item?.days||'—')}</td><td><span class="status ${x.reason?'bad':''}">${x.reason?'Fix: '+esc(x.reason):'Ready'}</span></td></tr>`).join('');
-  document.getElementById('confirmBtn').disabled=valid===0;
-  document.getElementById('previewWrap').classList.remove('hidden');
-}
-function confirmBulk(){
-  const valid=pending.filter(x=>x.item).map(x=>x.item);flights.push(...valid);render();
-  alert(`Imported ${valid.length} flight(s).`);
-  pending=[];document.getElementById('previewWrap').classList.add('hidden');
-}
-function removeFlight(i){flights.splice(i,1);render()}
-function render(){
-  document.getElementById('countPill').textContent=`${flights.length} frequency${flights.length===1?'':'ies'}`;
-  document.getElementById('emptyState').style.display=flights.length?'none':'block';
-  document.getElementById('flightRows').innerHTML=flights.map((f,i)=>`<tr><td><strong>${esc(f.number)}</strong></td><td>${esc(f.aircraft)}</td><td>${esc(f.dep)}</td><td>${esc(f.arr)}</td><td>${esc(f.days)}</td><td><button class="secondary" style="padding:6px 9px" onclick="removeFlight(${i})" aria-label="Remove ${esc(f.number)}">Remove</button></td></tr>`).join('');
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-render();
-</script>
+  ${cabinsSection}
+  <section id="destinations">
+    <div class="container">
+      <h2>Destinations</h2>
+      <div class="grid">${destCards}</div>
+    </div>
+  </section>
+  ${partnersSection}
+  ${milesSection}
+  ${newsAllianceBanner}
+  <footer>© ${new Date().getFullYear()} ${escapeHtml(name)} (${escapeHtml(iata)}) • Built with <strong>Aviweb Studio</strong></footer>
+</body>
+</html>`;
+    }
+
+    function renderPreview() {
+      document.getElementById('previewFrame').srcdoc = generateSiteHTML();
+    }
+
+    function exportWebsite() {
+      const blob = new Blob([generateSiteHTML()], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported standalone index.html!');
+    }
+
+    function syncAllUI() {
+      document.getElementById('inputName').value = state.profile.name;
+      document.getElementById('inputIata').value = state.profile.iata;
+      document.getElementById('inputTagline').value = state.profile.tagline;
+      document.getElementById('inputAbout').value = state.profile.about;
+      document.getElementById('toggleLogoOnly').checked = !!state.profile.logoOnly;
+
+      document.getElementById('customColorPicker').value = state.profile.color;
+      document.getElementById('primaryHexInput').value = state.profile.color;
+      document.getElementById('secondaryColorPicker').value = state.profile.secondaryColor || '#0F172A';
+      document.getElementById('secondaryHexInput').value = state.profile.secondaryColor || '#0F172A';
+      document.getElementById('activeColorHex').textContent = (state.profile.color || '#2563EB').toUpperCase();
+      document.getElementById('activeTemplateLabel').textContent = TEMPLATE_NAMES[state.profile.template] || 'Modern Sky';
+
+      document.getElementById('ownTailColor').value = state.tails.ownColor || '#2563EB';
+      document.getElementById('ownTailStripe').value = state.tails.ownStripe || '#38BDF8';
+      document.getElementById('ownTailLabel').value = state.tails.ownLabel || state.profile.iata || 'MX';
+
+      updateUrlBar();
+      updateLogoUI();
+      selectTemplateUIOnly(state.profile.template);
+      highlightColorUIOnly(state.profile.color);
+      renderCustomLogoSwatches();
+      renderTemplateCategoryBar();
+      renderTemplateLibrary();
+      renderOwnTailPreview();
+      renderPartnerTailsList();
+      renderCabinMapsList();
+      updateLoaderUI();
+      syncModulesUI();
+      renderFleetList();
+      renderDestinationsList();
+      renderDayToggles();
+      renderFlightsList();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAllUI();
+      renderPreview();
+    });
+  </script>
 </body>
 </html>
